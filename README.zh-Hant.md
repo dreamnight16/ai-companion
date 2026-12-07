@@ -36,6 +36,23 @@
 
 記憶作用域 API 與串流錯誤型別位於 `companion-engine`。建置時必須解析到包含這些改動的引擎版本；本儲存庫不內建第二份 runtime。
 
+### 引擎依賴（原始碼建置）
+
+`package.json` 仍宣告 `@sixtdreamnight/companion-engine@^0.5.0`。npm 上已發布的 0.5.0 早於本程式碼使用的串流與記憶作用域 API，單獨執行 `npm install` 會安裝到不相容的引擎。新的引擎版本發布前，從同層目錄建置並取代已安裝副本：
+
+```bash
+git clone https://github.com/dreamnight16/companion-engine.git ../companion-engine
+cd ../companion-engine
+npm install
+npm run build
+
+cd ../ai-companion
+npm install
+npm install --no-save ../companion-engine
+```
+
+`--no-save` 只把本機 checkout 連結進 `node_modules`，不改 `package.json` 或 `package-lock.json`。請使用 npm，不要用 pnpm：儲存庫追蹤的鎖定檔是 `package-lock.json`。
+
 ---
 
 ## 快速開始

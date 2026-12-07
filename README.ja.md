@@ -36,6 +36,23 @@
 
 記憶スコープ API とストリーミングのエラー型は `companion-engine` 側にあります。ビルド時はこれらの変更を含むエンジンに解決される必要があり、本リポジトリは runtime の複製を持ちません。
 
+### エンジン依存（ソースビルド）
+
+`package.json` は引き続き `@sixtdreamnight/companion-engine@^0.5.0` を宣言しています。npm で公開済みの 0.5.0 は、このツリーが使うストリーミングとスコープ付き記憶の API より前のため、`npm install` だけでは互換性のないエンジンが入ります。新しいエンジンが公開されるまでは、隣接ディレクトリでビルドし、インストール済みのコピーを置き換えてください：
+
+```bash
+git clone https://github.com/dreamnight16/companion-engine.git ../companion-engine
+cd ../companion-engine
+npm install
+npm run build
+
+cd ../ai-companion
+npm install
+npm install --no-save ../companion-engine
+```
+
+`--no-save` はローカルの checkout を `node_modules` にリンクするだけで、`package.json` と `package-lock.json` は変更しません。npm を使い、pnpm は使わないでください。追跡されているロックファイルは `package-lock.json` です。
+
 ---
 
 ## クイックスタート

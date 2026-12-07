@@ -36,6 +36,23 @@
 
 记忆作用域 API 和流式错误类型位于 `companion-engine`。构建时必须解析到包含这些改动的引擎版本；本仓库不内置第二份 runtime。
 
+### 引擎依赖（源码构建）
+
+`package.json` 仍声明 `@sixtdreamnight/companion-engine@^0.5.0`。npm 上已发布的 0.5.0 早于本代码使用的流式与记忆作用域 API，单独执行 `npm install` 会装到不兼容的引擎。新的引擎版本发布前，从同级目录构建并替换已安装副本：
+
+```bash
+git clone https://github.com/dreamnight16/companion-engine.git ../companion-engine
+cd ../companion-engine
+npm install
+npm run build
+
+cd ../ai-companion
+npm install
+npm install --no-save ../companion-engine
+```
+
+`--no-save` 只把本地 checkout 链接进 `node_modules`，不改 `package.json` 或 `package-lock.json`。请使用 npm，不要用 pnpm：仓库跟踪的锁文件是 `package-lock.json`。
+
 ---
 
 ## 快速开始

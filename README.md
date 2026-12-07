@@ -38,6 +38,23 @@ Install it, complete the setup, and start a conversation.
 
 The memory-scoping API and streaming error types used here live in `companion-engine`. Builds must resolve an engine version that contains them; this repository does not vendor a second copy of the runtime.
 
+### Engine dependency (source builds)
+
+`package.json` still declares `@sixtdreamnight/companion-engine@^0.5.0`. The 0.5.0 published on npm predates the streaming and scoped-memory APIs this tree calls, so `npm install` alone installs an incompatible engine. Until a new engine release is published, build the engine from a sibling checkout and replace the installed copy:
+
+```bash
+git clone https://github.com/dreamnight16/companion-engine.git ../companion-engine
+cd ../companion-engine
+npm install
+npm run build
+
+cd ../ai-companion
+npm install
+npm install --no-save ../companion-engine
+```
+
+`--no-save` links the checkout into `node_modules` without changing `package.json` or `package-lock.json`. Use npm, not pnpm: the tracked lockfile is `package-lock.json`.
+
 ---
 
 ## Quick Start

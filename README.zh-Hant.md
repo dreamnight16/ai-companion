@@ -2,12 +2,12 @@
 
 # 夢間 / Yumema
 
-[![Version](https://img.shields.io/badge/version-0.3.0-blue)]()
+[![Version](https://img.shields.io/badge/version-0.4.0-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > 一個安靜的桌面空間，用來聊天、整理記憶和設定日常互動。
 
-**目前原始碼版本：v0.3.0** — 桌面端與行動端都透過 `companion-engine` 的公開套件 API 接入。
+**目前原始碼版本：v0.4.0** — 桌面端與行動端都透過 `companion-engine` 的公開套件 API 接入。
 
 夢間 (Yumema) 是一個以可設定語言模型為基礎的桌面伴侶應用。你可以設定資料、說話方式和記憶，透過 QQ、微信或應用程式內聊天。完成精靈後即可開始使用。
 
@@ -37,7 +37,7 @@
 
 ## 版本狀態
 
-**v0.3.0** — 原始碼版本，功能仍在迭代。使用後歡迎透過內建問卷提交回饋。這個版本號不代表應用程式商店已發布對應版本。
+**v0.4.0** — 原始碼版本，功能仍在迭代。使用後歡迎透過內建問卷提交回饋。這個版本號不代表應用程式商店已發布對應版本。
 
 記憶作用域 API 與串流錯誤型別位於 `companion-engine`。建置時必須解析到包含這些改動的引擎版本；本儲存庫不內建第二份 runtime。
 

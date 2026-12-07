@@ -7,6 +7,17 @@
 > Development follows `0.x`; the `v1.0.0-beta.*` tags are historical and no longer maintained.
 > `package.json` reflects the latest stable `0.x` tag.
 
+## [0.4.0] - 2026-12-07
+
+### Changed — DNDL 2.0
+
+- The desktop conversation interface was rebuilt on DNDL 2.0 (upstream revision 72b8eb4). Vendored CSS, JavaScript and tokens match upstream byte-for-byte.
+- The chat ledger, persona panel, composer and empty/failure states now use the 2.0 shape, type, colour and motion tokens.
+
+### Verified
+
+- TypeScript checks for the node and web configurations, 4 Vitest files (66 tests), and the electron-vite production build pass against this source tree. Screenshots use the local mock provider; no live model was called.
+
 ## [0.3.0] - 2026-10-08
 
 ### Added — DreamNight Design Language (DNDL v1.0)

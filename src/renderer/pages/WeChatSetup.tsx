@@ -51,7 +51,7 @@ export default function WeChatSetup({ onBack }: { onBack: () => void }) {
     <Dialog.Root open onOpenChange={(open) => { if (!open) onBack(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="ym-scrim" />
-        <Dialog.Content className="ym-dialog dn-acrylic dn-elevation-3">
+        <Dialog.Content className="ym-dialog">
           <header className="ym-dialog__head">
             <div>
               <Dialog.Title className="ym-dialog__title">微信登录</Dialog.Title>

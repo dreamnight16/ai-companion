@@ -13,7 +13,7 @@
 
 ![夢間桌面會話介面](docs/readme/chat.png)
 
-*桌面會話介面，開發建置，使用本機 mock 供應商；圖中回覆不是真實模型輸出。*
+*桌面會話介面，1440×900，開發建置，使用本機 mock 供應商；圖中回覆不是真實模型輸出。佈局遵循 DNDL 2.0：84 px 軌道、角色檔案和帶編號的會話台帳。*
 
 ---
 
@@ -21,6 +21,7 @@
 
 - **桌面應用** — macOS / Windows / Linux，可安裝建置，支援自動更新
 - **引導式設定** — 在同一個精靈中完成資料、模型與渠道設定
+- **DNDL 2.0 介面** — 角色檔案、帶編號的訊息台帳，以及共享設計語言裡的珊瑚／淡紫實體表面
 - **直接聊天** — 應用程式內聊天，逐 token 串流顯示，可隨時停止
 - **失敗可見** — 供應商錯誤與被攔截的回覆會留在對話中，不會悄悄結束本輪
 - **QQ 機器人** — 接入 QQ 群聊/私聊，掃碼登入
@@ -100,6 +101,7 @@ npm run setup
 | 建置工具 | electron-vite 5 |
 | 前端 | React 19 + TypeScript + Tailwind CSS 4 |
 | UI 元件 | shadcn/ui + Radix UI + lucide-react |
+| 設計語言 | DNDL 2.0（隨儲存庫分發的 CSS、JS 與 token） |
 | 執行環境 | companion-engine（公開套件 API） |
 | AI 傳輸 | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ 適配器 | NapCatQQ (OneBot v11) |
@@ -127,6 +129,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # 應用、設定、頭像與資料通道
 │   │   └── handlers/        # chat 與 setup 通道
 │   └── renderer/            # React 渲染程序（pages / components / hooks）
+│       ├── styles/          # 建立在 DNDL 2.0 之上的產品佈局
+│       └── vendor/dndl/     # DNDL 2.0 的 CSS、JS、token 與字型
 ├── mobile/                  # React Native 用戶端
 │   ├── App.tsx
 │   └── src/                 # adapters / hooks / screens / lib
@@ -150,6 +154,14 @@ ai-companion/
 
 ---
 
+## 介面設計
+
+桌面 UI 使用 DNDL 2.0。`src/renderer/vendor/dndl/` 存放從 `dreamnight-design` 72b8eb4 複製的 CSS、JS、`tokens.json`、字型和授權。`src/renderer/styles/compat.css` 把舊的 `--dn-*` 名稱映射到 DNDL token，`src/renderer/styles/ym-dndl2.css` 負責產品佈局。不改動 vendor 副本裡的 token 值。
+
+佈局由物件驅動：`Profile` 填角色檔案，`Message` 渲染為帶序號和署名的台帳列，`MemoryFact` 顯示在記憶區，`ChannelState` 決定 QQ／微信狀態點。`docs/object-model.md` 列出屬性、關係、動作和元件邊界。桌面視窗預設 1440×900。產品層關閉模糊和漸層填色，陰影為實體偏移。
+
+---
+
 ## 微信整合（可選）
 
 夢間支援透過微信與 AI 伴侶聊天，基於 [Gewechat](https://github.com/Devo919/Gewechat) 服務：
@@ -169,6 +181,7 @@ docker run -itd -p 2531:2531 -p 2532:2532 --name=gewe gewe
 
 ## 文件
 
+- [物件模型](docs/object-model.md) — Profile、Session、Message、MemoryFact、ChannelState 與元件邊界
 - [常見問題](docs/faq.md) — QQ 掃碼、API Key、NapCatQQ
 - [更新日誌](docs/CHANGELOG.md) — 版本變更記錄
 - [路線圖](docs/ROADMAP.md) — 版本規劃與排程

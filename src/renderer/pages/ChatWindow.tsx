@@ -175,172 +175,245 @@ export default function ChatWindow() {
   };
 
   return (
-    <div className="ym-app">
+    <div className="ym-shell">
       <UpdateToast />
 
-      {/* ===== 身份色块：品牌 Teal 实色，承载真实资料与连接状态 ===== */}
-      <nav className="ym-rail" aria-label="主导航">
-        <div className="ym-rail__top" style={{ WebkitAppRegion: "drag" }}>
-          <span className="ym-kicker ym-rail__brand">梦间 / Yumema</span>
+      {/* ===== 84px 轨道：导航、渠道、时间 ===== */}
+      <nav className="ym-rail2" aria-label="主导航">
+        <span className="ym-rail2__mark" aria-hidden="true">
+          <Heart size={17} fill="currentColor" />
+        </span>
 
+        <div className="ym-rail2__nav" style={{ WebkitAppRegion: "no-drag" }}>
+          <button type="button" className="ym-rbtn on" aria-current="page" aria-label="会话" title="会话">
+            <MessageSquareHeart size={19} aria-hidden="true" />
+            <span>会话</span>
+          </button>
+          <button type="button" className="ym-rbtn" onClick={() => setShowSearch(true)} aria-label="搜索记录" title="搜索记录">
+            <Search size={19} aria-hidden="true" />
+            <span>记录</span>
+          </button>
+          <button type="button" className="ym-rbtn" onClick={() => setShowSettings(true)} aria-label="设置" title="设置">
+            <Settings size={19} aria-hidden="true" />
+            <span>设置</span>
+          </button>
+          <button type="button" className="ym-rbtn" onClick={() => setShowSurvey(true)} aria-label="反馈" title="反馈">
+            <MessageCircle size={19} aria-hidden="true" />
+            <span>反馈</span>
+          </button>
+        </div>
+
+        <div className="ym-rail2__channels" style={{ WebkitAppRegion: "no-drag" }}>
           <button
             type="button"
-            onClick={pickAvatar}
-            className="ym-rail__avatar ym-focus"
-            style={{ WebkitAppRegion: "no-drag" }}
-            aria-label="更换伴侣头像"
-            title="更换伴侣头像"
+            className="ym-rch"
+            onClick={() => setShowNapCat(true)}
+            aria-label={`QQ 渠道：${CHANNEL_LABEL[qqState]}`}
+            title={`QQ · ${CHANNEL_LABEL[qqState]}`}
           >
-            {avatarData
-              ? <img src={avatarData} alt="" />
-              : <Heart size={22} aria-hidden="true" />}
+            <MessageCircle size={17} aria-hidden="true" />
+            <span>QQ</span>
+            <span
+              className="ym-rch__dot"
+              data-on={qqState === "connected"}
+              data-busy={qqState === "busy"}
+              aria-hidden="true"
+            />
           </button>
-
-          <h1 className="ym-rail__name">{name}</h1>
-          <p className="ym-rail__role">
-            {[relationship, mode].filter(Boolean).join(" · ") || "尚未设置关系"}
-          </p>
-
-          <div className="ym-rail__live">
-            <span className="ym-status-dot" data-state={liveStateTone === "busy" ? "busy" : "off"} aria-hidden="true" />
-            <span>{liveState}</span>
-          </div>
-
-          <dl className="ym-fact ym-rail__facts">
-            {city && <div><dt>城市</dt><dd>{city}</dd></div>}
-            {occupation && <div><dt>职业</dt><dd>{occupation}</dd></div>}
-            <div><dt>称呼</dt><dd>{nickname}</dd></div>
-          </dl>
-
-          {currentModel && (
-            <button
-              type="button"
-              onClick={cycleModel}
-              className="ym-rail__model ym-focus"
-              style={{ WebkitAppRegion: "no-drag" }}
-              title="切换到下一个可用模型"
-            >
-              <span className="ym-kicker">模型</span>
-              <span className="ym-rail__model-name">{currentModel}</span>
-            </button>
-          )}
-        </div>
-
-        <div className="ym-rail__nav" style={{ WebkitAppRegion: "no-drag" }}>
-          <button type="button" className="ym-nav-item ym-focus ym-rail__item" aria-current="true">
-            <MessageSquareHeart size={20} aria-hidden="true" />
-            <span className="ym-rail__label">会话</span>
-          </button>
-          <button type="button" className="ym-nav-item ym-focus ym-rail__item" onClick={() => setShowSearch(true)}>
-            <Search size={20} aria-hidden="true" />
-            <span className="ym-rail__label">搜索记录</span>
-          </button>
-          <button type="button" className="ym-nav-item ym-focus ym-rail__item" onClick={() => setShowSettings(true)}>
-            <Settings size={20} aria-hidden="true" />
-            <span className="ym-rail__label">设置</span>
-          </button>
-          <button type="button" className="ym-nav-item ym-focus ym-rail__item" onClick={() => setShowSurvey(true)}>
-            <MessageCircle size={20} aria-hidden="true" />
-            <span className="ym-rail__label">反馈</span>
+          <button
+            type="button"
+            className="ym-rch"
+            onClick={() => setShowWeChat(true)}
+            aria-label={`微信渠道：${CHANNEL_LABEL[wechatState]}`}
+            title={`微信 · ${CHANNEL_LABEL[wechatState]}`}
+          >
+            <MessageSquare size={17} aria-hidden="true" />
+            <span>微信</span>
+            <span
+              className="ym-rch__dot"
+              data-on={wechatState === "connected"}
+              data-busy={wechatState === "busy"}
+              aria-hidden="true"
+            />
           </button>
         </div>
 
-        <div className="ym-rail__channels" style={{ WebkitAppRegion: "no-drag" }}>
-          <span className="ym-kicker ym-rail__section">聊天渠道</span>
-          <button type="button" onClick={() => setShowNapCat(true)} className="ym-channel ym-focus">
-            <MessageCircle size={18} aria-hidden="true" />
-            <span className="ym-rail__label">QQ</span>
-            <span className="ym-channel__state">
-              <span className="ym-status-dot" data-state={qqState === "connected" ? "on" : qqState === "busy" ? "busy" : "off"} aria-hidden="true" />
-              {CHANNEL_LABEL[qqState]}
-            </span>
-          </button>
-          <button type="button" onClick={() => setShowWeChat(true)} className="ym-channel ym-focus">
-            <MessageSquare size={18} aria-hidden="true" />
-            <span className="ym-rail__label">微信</span>
-            <span className="ym-channel__state">
-              <span className="ym-status-dot" data-state={wechatState === "connected" ? "on" : wechatState === "busy" ? "busy" : "off"} aria-hidden="true" />
-              {CHANNEL_LABEL[wechatState]}
-            </span>
-          </button>
-        </div>
-
-        <div className="ym-rail__foot" style={{ WebkitAppRegion: "no-drag" }}>
-          <time className="ym-kicker" dateTime={now.toISOString()}>
-            {now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" })}
-            {" · "}
+        <div className="ym-rail2__foot" style={{ WebkitAppRegion: "no-drag" }}>
+          <time className="ym-rail2__time" dateTime={now.toISOString()}>
             {now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}
           </time>
-          <span className="ym-kicker">v{appVersion || "0.0.0"}</span>
+          <span className="ym-mono">
+            {now.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" })}
+          </span>
+          <span className="ym-mono">v{appVersion || "0.0.0"}</span>
         </div>
       </nav>
 
-      {/* ===== 会话 ===== */}
-      <main className="ym-main">
-        <div className="ym-stream">
-          <MessageList
-            messages={messages}
-            typing={typing}
-            composing={composing}
-            messagesEndRef={messagesEndRef}
-            onRegenerate={regenerate}
-          />
-        </div>
-
-        <div className="ym-composer">
-          <div className="ym-composer__inner">
-            <label className="sr-only" htmlFor="ym-draft">消息内容</label>
-            <textarea
-              id="ym-draft"
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                onTypingActivity();
-                const el = e.target;
-                el.style.height = "auto";
-                el.style.height = Math.min(el.scrollHeight, 120) + "px";
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              rows={1}
-              placeholder={placeholder}
-              className="ym-composer__field ym-focus"
-            />
-            {typing ? (
-              <Button
-                iconOnly
-                variant="secondary"
-                onClick={cancelReply}
-                aria-label="停止生成"
-                title="停止生成"
-              >
-                <Square size={14} aria-hidden="true" fill="currentColor" />
-              </Button>
-            ) : (
-              <Button
-                iconOnly
-                variant="primary"
-                onClick={handleSend}
-                disabled={!canSend}
-                aria-label="发送消息"
-                title="发送"
-              >
-                <Send size={16} aria-hidden="true" />
-              </Button>
-            )}
+      <div className="ym-stage">
+        <header className="ym-top" style={{ WebkitAppRegion: "drag" }}>
+          <div className="ym-crumb">
+            梦间 / <b>YUMEMA</b>
           </div>
-          <div className="ym-composer__meta">
-            <span className="ym-kicker">应用内会话</span>
-            <span className="ym-composer__hint">
-              {pending || queueSize > 0 ? "发送前会合并短时间内的多条消息" : "Enter 发送 · Shift+Enter 换行"}
+          <div className="ym-top__right" style={{ WebkitAppRegion: "no-drag" }}>
+            <span className="ym-meta-chip">DESKTOP / LOCAL</span>
+            <span className="ym-meta-chip ym-meta-chip--live">
+              {now.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" })}
             </span>
           </div>
+        </header>
+
+        <div className="ym-body">
+          {/* ===== 角色档案：立绘孔径、关系、本机状态 ===== */}
+          <aside className="ym-persona" aria-label="角色档案">
+            <div className="ym-persona__top">
+              <span className="ym-mono">PERSONA / 001</span>
+              <span className="d-orbit" aria-hidden="true" />
+            </div>
+            <span className="ym-kana" aria-hidden="true">ゆめま</span>
+
+            <button
+              type="button"
+              onClick={pickAvatar}
+              className="ym-portrait cam-tilt ym-focus"
+              style={{ WebkitAppRegion: "no-drag" }}
+              aria-label="更换伴侣头像"
+              title="更换伴侣头像"
+            >
+              <span className="ym-portrait__frame">
+                {avatarData
+                  ? <img src={avatarData} alt="" />
+                  : <span className="ym-portrait__glyph"><Heart size={38} aria-hidden="true" /></span>}
+              </span>
+              <span className="ym-stamp" aria-hidden="true">梦</span>
+            </button>
+
+            <h1 className="ym-persona__name">{name}</h1>
+            <p className="ym-persona__rel">
+              {[relationship, mode].filter(Boolean).join(" / ") || "关系尚未设置"}
+            </p>
+
+            <div className="ym-live">
+              <span
+                className="ym-status-dot"
+                data-state={liveStateTone === "busy" ? "busy" : "off"}
+                aria-hidden="true"
+              />
+              <span>{liveState}</span>
+            </div>
+
+            <dl className="ym-facts">
+              {city && <div><dt>城市</dt><dd>{city}</dd></div>}
+              {occupation && <div><dt>职业</dt><dd>{occupation}</dd></div>}
+              <div><dt>称呼</dt><dd>{nickname}</dd></div>
+            </dl>
+
+            <div className="ym-memory-note">
+              <span className="ym-mono">MEMORY / 本机</span>
+              <p>长期记忆按当前角色隔离保存在这台设备。可在设置里逐条查看和修改。</p>
+            </div>
+
+            <div className="ym-persona__spacer" />
+
+            {currentModel && (
+              <button
+                type="button"
+                onClick={cycleModel}
+                className="ym-model ym-focus"
+                style={{ WebkitAppRegion: "no-drag" }}
+                title="切换到下一个可用模型"
+              >
+                <span className="ym-mono">MODEL</span>
+                <span className="ym-model__name">{currentModel}</span>
+              </button>
+            )}
+          </aside>
+
+          {/* ===== 会话台账：消息、输入、真实流式状态 ===== */}
+          <section className="ym-conversation" aria-label="会话">
+            <header className="ym-conversation__head">
+              <div>
+                <span className="ym-mono">CHAT LEDGER / 会话</span>
+                <h2 className="ym-conversation__title">对话</h2>
+              </div>
+              <div className="ym-conversation__id">
+                <span>LOCAL SESSION</span>
+                <span><b>{messages.length}</b> 条记录</span>
+              </div>
+            </header>
+
+            <div className="ym-stream">
+              <MessageList
+                messages={messages}
+                typing={typing}
+                composing={composing}
+                messagesEndRef={messagesEndRef}
+                onRegenerate={regenerate}
+                partnerName={name}
+                partnerAvatar={avatarData}
+                userName={nickname}
+              />
+            </div>
+
+            <div className="ym-composer">
+              <div className="ym-composer__head">
+                <span>COMPOSE / 写一封信</span>
+                <span><b>ENTER</b> 发送 · SHIFT+ENTER 换行</span>
+              </div>
+              <div className="ym-composer__inner">
+                <label className="sr-only" htmlFor="ym-draft">消息内容</label>
+                <textarea
+                  id="ym-draft"
+                  value={draft}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    onTypingActivity();
+                    const el = e.target;
+                    el.style.height = "auto";
+                    el.style.height = Math.min(el.scrollHeight, 140) + "px";
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  rows={1}
+                  placeholder={placeholder}
+                  className="ym-composer__field ym-focus"
+                />
+                {typing ? (
+                  <Button
+                    iconOnly
+                    variant="secondary"
+                    onClick={cancelReply}
+                    aria-label="停止生成"
+                    title="停止生成"
+                  >
+                    <Square size={14} aria-hidden="true" fill="currentColor" />
+                  </Button>
+                ) : (
+                  <Button
+                    iconOnly
+                    variant="primary"
+                    onClick={handleSend}
+                    disabled={!canSend}
+                    aria-label="发送消息"
+                    title="发送"
+                  >
+                    <Send size={16} aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+              <div className="ym-composer__meta">
+                <span className="ym-mono">应用内会话 · 本机保存</span>
+                <span className="ym-composer__hint">
+                  {pending || queueSize > 0 ? "发送前会合并短时间内的多条消息" : "Enter 发送 · Shift+Enter 换行"}
+                </span>
+              </div>
+            </div>
+          </section>
         </div>
-      </main>
+      </div>
 
       {/* ===== 覆盖层：底层页面与滚动位置保持不变 ===== */}
       {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
@@ -351,7 +424,7 @@ export default function ChatWindow() {
       <Dialog.Root open={showSearch} onOpenChange={(open) => { if (!open) { setShowSearch(false); setSearched(false); } }}>
         <Dialog.Portal>
           <Dialog.Overlay className="ym-scrim" />
-          <Dialog.Content className="ym-dialog ym-dialog--wide dn-acrylic dn-elevation-3">
+          <Dialog.Content className="ym-dialog ym-dialog--wide">
             <header className="ym-dialog__head">
               <div>
                 <Dialog.Title className="ym-dialog__title">搜索聊天记录</Dialog.Title>

@@ -15,7 +15,7 @@ Install it, complete the setup, and start a conversation.
 
 ![Yumema desktop chat interface](docs/readme/chat.png)
 
-*Desktop chat in a development build with a local mock provider; the reply shown is not from a real model.*
+*Desktop chat at 1440×900 in a development build with a local mock provider; the reply shown is not from a real model. The layout follows DNDL 2.0: an 84 px rail, a persona dossier, and a numbered message ledger.*
 
 ---
 
@@ -23,6 +23,7 @@ Install it, complete the setup, and start a conversation.
 
 - **Desktop App** — macOS / Windows / Linux, installable build, auto-update
 - **Guided Setup** — Profile, model, and channel configuration in one wizard
+- **DNDL 2.0 Interface** — Persona dossier, numbered message ledger, and solid coral/lilac surfaces from the shared design language
 - **Direct Chat** — In-app chat with real token streaming and a stop control
 - **Visible Failures** — Provider errors and blocked replies stay in the conversation instead of closing it silently
 - **QQ Bot** — Connect to QQ groups/DMs, QR code login
@@ -102,6 +103,7 @@ npm run setup
 | Build Tooling | electron-vite 5 |
 | Frontend | React 19 + TypeScript + Tailwind CSS 4 |
 | UI Components | shadcn/ui + Radix UI + lucide-react |
+| Design Language | DNDL 2.0 (vendored CSS, JS, and tokens) |
 | Runtime | companion-engine (public package API) |
 | AI Transport | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ Adapter | NapCatQQ (OneBot v11) |
@@ -129,6 +131,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # App, settings, avatar, and data handlers
 │   │   └── handlers/        # chat and setup handlers
 │   └── renderer/            # React renderer (pages, components, hooks)
+│       ├── styles/          # Product layout on top of DNDL 2.0
+│       └── vendor/dndl/     # DNDL 2.0 CSS, JS, tokens, and fonts
 ├── mobile/                  # React Native client
 │   ├── App.tsx
 │   └── src/                 # adapters, hooks, screens, lib
@@ -152,6 +156,14 @@ Long-term memory is written under `data/memory/<scope>/`. The desktop app uses t
 
 ---
 
+## Interface Design
+
+The desktop UI uses DNDL 2.0. `src/renderer/vendor/dndl/` carries the CSS, JS, `tokens.json`, fonts, and license copied from `dreamnight-design` at 72b8eb4. `src/renderer/styles/compat.css` maps the older `--dn-*` names to DNDL tokens, and `src/renderer/styles/ym-dndl2.css` owns the product layout. Token values are not edited in the vendor copy.
+
+Objects drive the layout: `Profile` fills the persona dossier, `Message` becomes a ledger row with a sequence number and byline, `MemoryFact` appears under memory, and `ChannelState` sets the QQ/WeChat status dots. `docs/object-model.md` lists properties, relations, actions, and component boundaries. The desktop window opens at 1440×900. Blur and gradient fills are disabled in the product layer; shadows are solid offsets.
+
+---
+
 ## WeChat Setup (Optional)
 
 Yumema supports chatting via WeChat, powered by [Gewechat](https://github.com/Devo919/Gewechat):
@@ -171,6 +183,7 @@ WeChat and QQ can be configured simultaneously and toggled in settings at any ti
 
 ## Documentation
 
+- [Object model](docs/object-model.md) — Profile, Session, Message, MemoryFact, ChannelState, and component boundaries
 - [FAQ](docs/faq.md) — QQ QR login, API Keys, NapCatQQ
 - [Changelog](docs/CHANGELOG.md) — Version history
 - [Roadmap](docs/ROADMAP.md) — Planned features and schedule

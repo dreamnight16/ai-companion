@@ -13,7 +13,7 @@
 
 ![梦间桌面会话界面](docs/readme/chat.png)
 
-*桌面会话界面，开发构建，使用本地 mock 供应商；图中回复不是真实模型输出。*
+*桌面会话界面，1440×900，开发构建，使用本地 mock 供应商；图中回复不是真实模型输出。布局遵循 DNDL 2.0：84 px 轨道、角色档案和带编号的会话台账。*
 
 ---
 
@@ -21,6 +21,7 @@
 
 - **桌面应用** — macOS / Windows / Linux，可安装构建，支持自动更新
 - **引导式设置** — 在一个向导里完成资料、模型和渠道配置
+- **DNDL 2.0 界面** — 角色档案、带编号的消息台账，以及共享设计语言里的珊瑚/淡紫实体表面
 - **直接聊天** — 应用内聊天，逐 token 流式显示，可随时停止
 - **失败可见** — 供应商错误和被拦截的回复留在对话里，而不是悄悄结束本轮
 - **QQ 机器人** — 接入 QQ 群聊/私聊，扫码登录
@@ -100,6 +101,7 @@ npm run setup
 | 构建工具 | electron-vite 5 |
 | 前端 | React 19 + TypeScript + Tailwind CSS 4 |
 | UI 组件 | shadcn/ui + Radix UI + lucide-react |
+| 设计语言 | DNDL 2.0（随仓库分发的 CSS、JS 与 token） |
 | 运行时 | companion-engine（公开包 API） |
 | AI 传输 | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ 适配 | NapCatQQ (OneBot v11) |
@@ -127,6 +129,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # 应用、设置、头像与数据通道
 │   │   └── handlers/        # chat 与 setup 通道
 │   └── renderer/            # React 渲染进程（pages / components / hooks）
+│       ├── styles/          # 建立在 DNDL 2.0 之上的产品布局
+│       └── vendor/dndl/     # DNDL 2.0 的 CSS、JS、token 与字体
 ├── mobile/                  # React Native 客户端
 │   ├── App.tsx
 │   └── src/                 # adapters / hooks / screens / lib
@@ -150,6 +154,14 @@ ai-companion/
 
 ---
 
+## 界面设计
+
+桌面 UI 使用 DNDL 2.0。`src/renderer/vendor/dndl/` 存放从 `dreamnight-design` 72b8eb4 复制的 CSS、JS、`tokens.json`、字体和许可证。`src/renderer/styles/compat.css` 把旧的 `--dn-*` 名称映射到 DNDL token，`src/renderer/styles/ym-dndl2.css` 负责产品布局。不改动 vendor 副本里的 token 值。
+
+布局由对象驱动：`Profile` 填角色档案，`Message` 渲染为带序号和署名的台账行，`MemoryFact` 显示在记忆区，`ChannelState` 决定 QQ/微信状态点。`docs/object-model.md` 列出属性、关系、动作和组件边界。桌面窗口默认 1440×900。产品层关闭模糊和渐变填充，阴影为实体偏移。
+
+---
+
 ## 微信接入（可选）
 
 梦间支持通过微信与 AI 伴侣聊天，基于 [Gewechat](https://github.com/Devo919/Gewechat) 服务：
@@ -169,6 +181,7 @@ docker run -itd -p 2531:2531 -p 2532:2532 --name=gewe gewe
 
 ## 文档
 
+- [对象模型](docs/object-model.md) — Profile、Session、Message、MemoryFact、ChannelState 与组件边界
 - [常见问题](docs/faq.md) — QQ 扫码、API Key、NapCatQQ
 - [更新日志](docs/CHANGELOG.md) — 版本变更记录
 - [路线图](docs/ROADMAP.md) — 版本规划与排期

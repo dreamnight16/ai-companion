@@ -1,15 +1,14 @@
 DNDL (DreamNight Design Language)
-Implementation 1.1.0 · 品牌基准 DNDL v1.0
+Implementation 2.0.0 (R5) · tokens 2.0.0
 
-Source: https://github.com/dreamnight16/dreamnight-design @ 3d0658e
-License: MIT (see LICENSE)
-Files: tokens.css, materials.css, motion.css
+Source: https://github.com/dreamnight16/dreamnight-design @ 72b8eb4
+License: MIT (see LICENSE-2.0)
+Files:
+  css/dndl.css      vendored unchanged from the design repository
+  js/dndl.js        vendored unchanged; renderer calls init() once
+  tokens.json       vendored unchanged
+  assets/fonts/     Dela / Rounded / Maru / Sans / JP / Mono
 
-Consumption rule (from the design repo README):
-将所需文件以确定版本纳入产品，保留其同级关系；
-不引用可变的默认分支作为生产设计依赖。
-原始品牌色与核心语言不得修改；本目录文件请勿就地改动数值。
-
-Consumer: yumema / 梦间 (ai-companion), renderer (Electron + React + Vite).
-Entry: src/renderer/styles/globals.css imports these files in order
-(tokens.css → materials.css → motion.css); LICENSE is kept alongside.
+Consumption rule: the design repository is vendored at an exact commit, not
+loaded from a moving default branch. Do not edit css/dndl.css, tokens.json or
+the font files in place.

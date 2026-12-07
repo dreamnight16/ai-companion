@@ -6,18 +6,18 @@ import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/shared/ErrorBoundary";
 
 /**
- * 应用根：DNDL v1.0 是浅色品牌基准，界面固定使用品牌浅色主题。
- * 品牌色板与核心语言不在产品内改动，产品自定义的只有布局与信息密度。
+ * 应用根：DNDL 2.0 的 DREAM 产品层由根元素 data-product 激活，
+ * 表达轴由 data-expression 激活；品牌 token 不在产品内改动。
  */
 export default function App() {
   return (
     <ErrorBoundary>
       <Theme
-        accentColor="teal"
-        grayColor="sage"
+        accentColor="crimson"
+        grayColor="mauve"
         radius="none"
         scaling="100%"
-        appearance="light"
+        appearance="dark"
       >
         <HashRouter>
           <Routes>

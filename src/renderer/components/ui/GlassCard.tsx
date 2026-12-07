@@ -1,16 +1,14 @@
 import type { ReactNode, CSSProperties } from "react";
 
 /**
- * 面板 —— DNDL 层级语言。
+ * 面板 —— DNDL 2.0 只用实色表面。
  *
- * variant="surface"（默认）：Level 1 实色 Surface，用于页面内区块。
- * variant="solid"：同样是不透明 Surface，用于表单/列表内的紧凑区块。
- * variant="acrylic"：Level 3 覆盖层材质，必须叠加在不透明回退之上
- *   （回退逻辑在 materials.css 的 .dn-acrylic 内，随浏览器能力和用户偏好切换）。
+ * variant="surface"（默认）：页面内区块。
+ * variant="solid"：表单/列表内的紧凑区块。
  *
- * 保留 variant="glass" 作为 acrylic 的旧名，避免破坏既有引用。
+ * 2.0 禁玻璃和模糊，所以不提供 acrylic/glass 变体。
  */
-type Variant = "surface" | "solid" | "acrylic" | "glass";
+type Variant = "surface" | "solid";
 
 interface GlassCardProps {
   children: ReactNode;
@@ -44,13 +42,12 @@ export function GlassCard({
       }
     : {};
 
-  const isAcrylic = variant === "acrylic" || variant === "glass";
   const defaultPadding = variant === "solid" ? "p-4" : "p-6";
 
   return (
     <div
       className={[
-        isAcrylic ? "dn-acrylic dn-elevation-3" : "ym-panel",
+        "ym-panel",
         onClick ? "ym-focus cursor-pointer" : "",
         className,
       ].filter(Boolean).join(" ")}

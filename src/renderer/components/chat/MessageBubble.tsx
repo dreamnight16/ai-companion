@@ -1,7 +1,6 @@
 import { useState, useCallback, memo, useEffect, useRef } from "react";
 import { Heart, Smile, ThumbsUp, ThumbsDown, MoreHorizontal } from "lucide-react";
 import type { ChatMessage } from "../../hooks/useChat";
-import { Avatar, AvatarFallback } from "../ui/Avatar";
 
 function formatTime(iso: string): string {
   const d = new Date(iso);
@@ -10,14 +9,18 @@ function formatTime(iso: string): string {
 }
 
 /**
- * 消息 —— 用户消息是品牌 Teal 实色色块，伴侣消息是 Surface +
- * 左侧 Cyan 量尺。两者都是直角，用色彩与位置区分说话人。
+ * 会话台账的一条记录：序号、说话人、时间、内容。
+ * 用户消息右对齐并以二级色实色块标记；伴侣消息左对齐，保持纸面阅读感。
  */
 const MessageBubble = memo(function MessageBubble({
-  message, showAvatar, canRegenerate, onRegenerate,
+  message, seq, showAvatar, partnerName, partnerAvatar, userName, canRegenerate, onRegenerate,
 }: {
   message: ChatMessage;
+  seq: number;
   showAvatar: boolean;
+  partnerName: string;
+  partnerAvatar: string | null;
+  userName: string;
   canRegenerate?: boolean;
   onRegenerate?: () => void;
 }) {
@@ -91,35 +94,35 @@ const MessageBubble = memo(function MessageBubble({
     <>
       <div
         className={`ym-msg ${isPartner ? "ym-msg--partner" : "ym-msg--user"}`}
+        data-streaming={message.streaming ? "true" : undefined}
         onContextMenu={handleContextMenu}
       >
+        <span className="ym-msg__seq" aria-hidden="true">{String(seq).padStart(2, "0")}</span>
+
         <div className="ym-msg__avatar" aria-hidden="true">
-          {showAvatar ? (
-            <Avatar style={{
-              width: 32, height: 32,
-              background: isPartner ? "var(--ym-teal-tint)" : "var(--ym-tint-strong)",
-            }}>
-              <AvatarFallback className="bg-transparent">
-                {isPartner
-                  ? <Heart size={16} style={{ color: "var(--dn-teal)" }} fill="currentColor" />
-                  : <Smile size={16} />}
-              </AvatarFallback>
-            </Avatar>
-          ) : <div style={{ width: 32 }} />}
+          {showAvatar && (isPartner
+            ? (partnerAvatar
+              ? <img src={partnerAvatar} alt="" />
+              : <Heart size={16} fill="currentColor" />)
+            : (userName
+              ? <span className="ym-msg__initial">你</span>
+              : <Smile size={16} />))}
         </div>
 
         <div className="ym-msg__col">
+          <div className="ym-msg__byline">
+            <b>{isPartner ? partnerName : userName || "你"}</b>
+            <time dateTime={message.time}>{formatTime(message.time)}</time>
+            {message.streaming && <span>生成中</span>}
+          </div>
+
           {message.content && <p className="ym-msg__bubble">{message.content}</p>}
           {message.error && (
             <p className="ym-msg__error" role="status">{message.error}</p>
           )}
 
-          <div className="ym-msg__meta">
-            {showAvatar && (
-              <time className="ym-kicker" dateTime={message.time}>{formatTime(message.time)}</time>
-            )}
-
-            {isPartner && canRegenerate && (
+          {isPartner && canRegenerate && (
+            <div className="ym-msg__meta">
               <div className="ym-msg__actions">
                 {!feedbackSent && (
                   <>
@@ -133,7 +136,7 @@ const MessageBubble = memo(function MessageBubble({
                     </button>
                   </>
                 )}
-                {feedbackSent && !showCorrection && <span className="ym-kicker">已记录反馈</span>}
+                {feedbackSent && !showCorrection && <span className="ym-mono">已记录反馈</span>}
                 <button
                   ref={moreRef}
                   type="button"
@@ -150,8 +153,8 @@ const MessageBubble = memo(function MessageBubble({
                   <MoreHorizontal size={15} aria-hidden="true" />
                 </button>
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {showCorrection && (
             <div className="ym-correction">
@@ -181,7 +184,7 @@ const MessageBubble = memo(function MessageBubble({
             ref={menuRef}
             role="menu"
             aria-label="消息操作"
-            className="ym-menu dn-acrylic dn-elevation-3"
+            className="ym-menu"
             style={{ left: menuPos.x, top: menuPos.y }}
           >
             <button type="button" role="menuitem" className="ym-menu__item ym-focus" onClick={handleRegenerate}>

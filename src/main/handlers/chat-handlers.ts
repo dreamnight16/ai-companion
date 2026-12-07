@@ -268,9 +268,9 @@ export function registerChatHandlers() {
   safeHandle("window:transition-to-chat", () => {
     const w = win();
     if (w) {
-      w.setMinimumSize(700, 500);
+      w.setMinimumSize(1120, 720);
       w.setResizable(true);
-      w.setSize(900, 680, true);
+      w.setSize(1440, 900, true);
     }
     return { success: true };
   });

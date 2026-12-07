@@ -49,7 +49,7 @@ export default function UpdateToast() {
 
   return (
     <div className="ym-toast" role="status" aria-live="polite">
-      <GlassCard variant="acrylic" padding="p-4">
+      <GlassCard variant="solid" padding="p-4">
         <div className="ym-toast__row">
           <div className="ym-toast__text">
             {status === "available" && (

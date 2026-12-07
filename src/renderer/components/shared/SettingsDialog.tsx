@@ -250,7 +250,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="ym-scrim" />
-        <Dialog.Content className="ym-dialog ym-dialog--settings dn-acrylic dn-elevation-3" style={{ WebkitAppRegion: "no-drag" }}>
+        <Dialog.Content className="ym-dialog ym-dialog--settings" style={{ WebkitAppRegion: "no-drag" }}>
           <header className="ym-dialog__head">
             <div>
               <Dialog.Title className="ym-dialog__title">设置</Dialog.Title>

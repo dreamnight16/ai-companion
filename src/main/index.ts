@@ -18,10 +18,10 @@ function createWindow(startRoute: "setup" | "chat") {
   const isSetup = startRoute === "setup";
 
   mainWindow = new BrowserWindow({
-    width: isSetup ? 600 : 900,
-    height: isSetup ? 750 : 680,
-    minWidth: isSetup ? 600 : 700,
-    minHeight: isSetup ? 750 : 500,
+    width: isSetup ? 720 : 1440,
+    height: isSetup ? 800 : 900,
+    minWidth: isSetup ? 720 : 1120,
+    minHeight: isSetup ? 800 : 720,
     resizable: !isSetup,
     titleBarStyle: "hiddenInset",
     show: false,

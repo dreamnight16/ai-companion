@@ -104,7 +104,7 @@ export default function SurveyDialog({ onClose }: { onClose: () => void }) {
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="ym-scrim" />
-        <Dialog.Content className="ym-dialog dn-acrylic dn-elevation-3">
+        <Dialog.Content className="ym-dialog">
           <header className="ym-dialog__head">
             <div>
               <Dialog.Title className="ym-dialog__title">

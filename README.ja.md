@@ -13,7 +13,7 @@
 
 ![夢間デスクトップ会話画面](docs/readme/chat.png)
 
-*デスクトップの会話画面（開発ビルド、ローカル mock プロバイダー）。図の返信は実モデルの出力ではありません。*
+*デスクトップの会話画面（1440×900、開発ビルド、ローカル mock プロバイダー）。図の返信は実モデルの出力ではありません。レイアウトは DNDL 2.0 に従い、84 px レール、ペルソナ dossier、番号付きの会話台帳で構成しています。*
 
 ---
 
@@ -21,6 +21,7 @@
 
 - **デスクトップアプリ** — macOS / Windows / Linux、インストール可能なビルド、自動更新対応
 - **ガイド付きセットアップ** — プロフィール、モデル、接続先を1つのウィザードで設定
+- **DNDL 2.0 インターフェース** — ペルソナ dossier、番号付きメッセージ台帳、共有デザイン言語のコーラル／ライラックのソリッド面
 - **直接チャット** — アプリ内チャット、トークン単位のストリーミング表示、いつでも停止可能
 - **失敗が見える** — プロバイダーエラーやブロックされた返信は会話に残り、黙って終了しない
 - **QQボット** — QQグループ/個人チャット対応、QRコードでログイン
@@ -100,6 +101,7 @@ npm run setup
 | ビルドツール | electron-vite 5 |
 | フロントエンド | React 19 + TypeScript + Tailwind CSS 4 |
 | UIコンポーネント | shadcn/ui + Radix UI + lucide-react |
+| デザイン言語 | DNDL 2.0（CSS・JS・トークンを同梱） |
 | ランタイム | companion-engine（公開パッケージ API） |
 | AIトランスポート | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQアダプター | NapCatQQ (OneBot v11) |
@@ -127,6 +129,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # アプリ、設定、アバター、データのハンドラー
 │   │   └── handlers/        # chat と setup のハンドラー
 │   └── renderer/            # React レンダラー（pages / components / hooks）
+│       ├── styles/          # DNDL 2.0 の上に組んだプロダクトレイアウト
+│       └── vendor/dndl/     # DNDL 2.0 の CSS、JS、トークン、フォント
 ├── mobile/                  # React Native クライアント
 │   ├── App.tsx
 │   └── src/                 # adapters / hooks / screens / lib
@@ -150,6 +154,14 @@ ai-companion/
 
 ---
 
+## インターフェースデザイン
+
+デスクトップ UI は DNDL 2.0 を使います。`src/renderer/vendor/dndl/` に `dreamnight-design` 72b8eb4 から複製した CSS、JS、`tokens.json`、フォント、ライセンスを置いています。`src/renderer/styles/compat.css` が旧 `--dn-*` 名を DNDL トークンへ対応付け、`src/renderer/styles/ym-dndl2.css` がプロダクトのレイアウトを持ちます。vendor 側のトークン値は編集しません。
+
+レイアウトはオブジェクトで決まります。`Profile` はペルソナ dossier、`Message` は連番と署名を持つ台帳行、`MemoryFact` は記憶欄、`ChannelState` は QQ／WeChat の状態ドットになります。`docs/object-model.md` にプロパティ、関係、アクション、コンポーネント境界をまとめています。デスクトップウィンドウは 1440×900 で開きます。プロダクト層ではブラーとグラデーションを無効にし、影はソリッドなオフセットにしています。
+
+---
+
 ## WeChat 連携（オプション）
 
 夢間ではWeChatを介してAIパートナーとチャットすることができます。[Gewechat](https://github.com/Devo919/Gewechat) サービスをベースとしています：
@@ -169,6 +181,7 @@ WeChatとQQは同時に設定可能で、いつでも設定で有効/無効を�
 
 ## ドキュメント
 
+- [オブジェクトモデル](docs/object-model.md) — Profile、Session、Message、MemoryFact、ChannelState とコンポーネント境界
 - [よくある質問](docs/faq.md) — QQのQRコードログイン、APIキー、NapCatQQ
 - [変更履歴](docs/CHANGELOG.md) — バージョン変更記録
 - [ロードマップ](docs/ROADMAP.md) — バージョン計画とスケジュール

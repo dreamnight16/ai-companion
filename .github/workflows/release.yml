@@ -9,7 +9,19 @@ permissions:
   contents: write
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Yumema ${tag#v}" --generate-notes
+
   mac-x64:
+    needs: prepare
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +41,7 @@ jobs:
         run: gh release upload ${{ github.ref_name }} release/*.dmg --clobber
 
   mac-arm64:
+    needs: prepare
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +61,7 @@ jobs:
         run: gh release upload ${{ github.ref_name }} release/*.dmg --clobber
 
   win-x64:
+    needs: prepare
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +81,7 @@ jobs:
         run: gh release upload ${{ github.ref_name }} release/*.exe --clobber
 
   linux-x64:
+    needs: prepare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,4 +98,4 @@ jobs:
       - name: Upload to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload ${{ github.ref_name }} release/*.AppImage --clobber
+        run: gh release upload ${{ github.ref_name }} release/*.AppImage release/*.deb --clobber

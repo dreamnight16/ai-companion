@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Heart, Settings, MessageCircle, MessageSquare, Search, Send, MessageSquareHeart } from "lucide-react";
+import { Heart, Settings, MessageCircle, MessageSquare, Search, Send, MessageSquareHeart, Square } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useChat } from "../hooks/useChat";
 import MessageList from "../components/chat/MessageList";
@@ -58,7 +58,7 @@ function useChannelStatus() {
 export default function ChatWindow() {
   const {
     messages, typing, composing, profile, messagesEndRef,
-    sendMessage, regenerate, queueSize, pending, onTypingActivity,
+    sendMessage, regenerate, cancelReply, queueSize, pending, onTypingActivity,
   } = useChat();
   const channels = useChannelStatus();
 
@@ -310,16 +310,28 @@ export default function ChatWindow() {
               placeholder={placeholder}
               className="ym-composer__field ym-focus"
             />
-            <Button
-              iconOnly
-              variant="primary"
-              onClick={handleSend}
-              disabled={!canSend}
-              aria-label="发送消息"
-              title="发送"
-            >
-              <Send size={16} aria-hidden="true" />
-            </Button>
+            {typing ? (
+              <Button
+                iconOnly
+                variant="secondary"
+                onClick={cancelReply}
+                aria-label="停止生成"
+                title="停止生成"
+              >
+                <Square size={14} aria-hidden="true" fill="currentColor" />
+              </Button>
+            ) : (
+              <Button
+                iconOnly
+                variant="primary"
+                onClick={handleSend}
+                disabled={!canSend}
+                aria-label="发送消息"
+                title="发送"
+              >
+                <Send size={16} aria-hidden="true" />
+              </Button>
+            )}
           </div>
           <div className="ym-composer__meta">
             <span className="ym-kicker">应用内会话</span>

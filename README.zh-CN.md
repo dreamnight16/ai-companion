@@ -2,12 +2,12 @@
 
 # 梦间 / Yumema
 
-[![Release](https://img.shields.io/badge/release-v0.2.3-blue)](https://github.com/dreamnight16/ai-companion/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > 一个安静的桌面空间，用来聊天、整理记忆和设置日常互动。
 
-**当前版本：v0.2.3**
+**当前源码版本：v0.3.0** — 桌面端与移动端都通过 `companion-engine` 的公开包 API 接入。
 
 梦间 (Yumema) 是一个以可配置语言模型为基础的桌面伴侣应用。你可以设置资料、说话方式和记忆，通过 QQ、微信或应用内聊天。完成向导后即可开始使用。
 
@@ -15,14 +15,15 @@
 
 ## 功能
 
-- **桌面应用** — macOS / Windows / Linux，双击安装，支持自动更新
-- **引导式设置** — 16 步完成资料、模型和渠道配置
-- **直接聊天** — 应用内聊天，即时通讯风格气泡
+- **桌面应用** — macOS / Windows / Linux，可安装构建，支持自动更新
+- **引导式设置** — 在一个向导里完成资料、模型和渠道配置
+- **直接聊天** — 应用内聊天，逐 token 流式显示，可随时停止
+- **失败可见** — 供应商错误和被拦截的回复留在对话里，而不是悄悄结束本轮
 - **QQ 机器人** — 接入 QQ 群聊/私聊，扫码登录
 - **微信机器人** — 接入微信私聊/群聊，应用内一键启动 Docker 服务
 - **资料可配置** — 年龄、职业、爱好、说话方式和日常节奏
 - **时间感知** — 知道早晚、周末、节日，会主动问候
-- **记忆系统** — 常聊的事会记住，不常提的慢慢忘记
+- **记忆作用域** — 长期记忆按会话作用域存放，陈旧事实随时间衰减
 - **关系设置** — 选择初始模式，并可随时调整
 - **安全过滤** — 敏感内容过滤，保护隐私
 - **测试反馈** — 内置问卷，帮助产品持续改进
@@ -31,7 +32,9 @@
 
 ## 版本状态
 
-**v0.2.3** — 当前为测试版，功能持续迭代中。使用后欢迎通过内置问卷提交反馈。
+**v0.3.0** — 源码版本，功能仍在迭代。使用后欢迎通过内置问卷提交反馈。这个版本号不代表应用商店已发布对应版本。
+
+记忆作用域 API 和流式错误类型位于 `companion-engine`。构建时必须解析到包含这些改动的引擎版本；本仓库不内置第二份 runtime。
 
 ---
 
@@ -48,10 +51,13 @@
 ### 从源码运行
 
 ```bash
-# 前置要求：Node.js 18+
+# 前置要求：Node.js 20+
 git clone https://github.com/dreamnight16/ai-companion.git
-cd Yumema
+cd ai-companion
 npm install
+
+# 测试
+npm test
 
 # 开发模式
 npm run dev
@@ -73,7 +79,8 @@ npm run setup
 | 构建工具 | electron-vite 5 |
 | 前端 | React 19 + TypeScript + Tailwind CSS 4 |
 | UI 组件 | shadcn/ui + Radix UI + lucide-react |
-| AI 引擎 | Vercel AI SDK (Claude / GPT / DeepSeek) |
+| 运行时 | companion-engine（公开包 API） |
+| AI 传输 | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ 适配 | NapCatQQ (OneBot v11) |
 | 微信适配 | Gewechat HTTP API |
 | 自动更新 | electron-updater + GitHub Releases |
@@ -84,46 +91,41 @@ npm run setup
 ## 目录结构
 
 ```
-yumema/
+ai-companion/
 ├── src/
-│   ├── core/           # 纯逻辑（CLI/GUI 共享）
-│   │   ├── config.ts       # 配置管理（AI / QQ / 微信）
-│   │   ├── pipeline.ts     # 消息处理管道
-│   │   ├── girlfriend.ts   # 人格引擎
-│   │   ├── relationship.ts # 关系管理
-│   │   ├── memory.ts       # 记忆系统
-│   │   ├── safety.ts       # 安全过滤
-│   │   ├── search.ts       # 联网搜索
-│   │   ├── scheduler.ts    # 定时任务
-│   │   └── utils.ts        # 工具函数
-│   ├── adapters/
-│   │   ├── onebot.ts       # QQ WebSocket 适配器
-│   │   └── wechat.ts       # 微信 HTTP API 适配器
-│   ├── cli/             # CLI 入口
-│   │   ├── index.ts        # 终端 / QQ / 微信 聊天
-│   │   └── setup.ts        # CLI 设置向导
-│   ├── main/            # Electron 主进程
-│   │   ├── index.ts        # 窗口管理 + 自动更新
-│   │   ├── preload.ts      # contextBridge API
-│   │   ├── ipc-handlers.ts # IPC 通道实现
-│   │   ├── napcat-manager.ts # NapCatQQ 管理
-│   │   └── wechat-manager.ts # Gewechat Docker 管理
-│   └── renderer/        # React 渲染进程
-│       ├── App.tsx         # HashRouter 路由
-│       ├── pages/          # SetupWizard / ChatWindow / NapCatSetup
-│       ├── components/     # wizard/ chat/ shared/
-│       │   ├── ui/         # shadcn/ui 组件 (Button/Badge/Card/Dialog/Select/Slider/Sheet/Tabs)
-│       │   ├── wizard/     # 14 个设置向导步骤
-│       │   ├── chat/       # MessageBubble / MessageList / MessageInput
-│       │   └── shared/     # SettingsDialog / UpdateToast / SurveyDialog / ErrorBoundary / CardSelect
-│       ├── hooks/          # useSetupWizard / useChat
-│       ├── lib/            # cn() 工具函数
-│       └── styles/         # globals.css (设计令牌)
-├── data/                # 运行时数据（谈话记录、配置）
-├── dist/                # 构建输出
-├── docs/                # 项目文档
-└── resources/           # 应用图标
+│   ├── core/index.ts        # 对 companion-engine 的再导出桥
+│   ├── shared/
+│   │   ├── ipc-channels.ts  # preload 与主进程共用的通道契约
+│   │   └── ipc-schemas.ts   # IPC 载荷的 zod 结构
+│   ├── adapters/            # QQ / 微信协议适配
+│   ├── cli/                 # 终端入口
+│   ├── main/
+│   │   ├── index.ts         # 窗口生命周期、记忆迁移、自动更新
+│   │   ├── preload.ts       # contextBridge API
+│   │   ├── handler-utils.ts # 注册通道时的契约守卫
+│   │   ├── ipc-handlers.ts  # 应用、设置、头像与数据通道
+│   │   └── handlers/        # chat 与 setup 通道
+│   └── renderer/            # React 渲染进程（pages / components / hooks）
+├── mobile/                  # React Native 客户端
+│   ├── App.tsx
+│   └── src/                 # adapters / hooks / screens / lib
+├── data/                    # 运行时数据（资料、对话、记忆）
+├── dist/                    # 构建输出
+├── docs/                    # 项目文档
+└── resources/               # 应用图标
 ```
+
+---
+
+## 运行时边界
+
+`src/core/index.ts` 只做 `@sixtdreamnight/companion-engine` 的再导出。桌面端和 `mobile/` 都直接调用该包的管道、记忆、供应商构造与安全检查；本仓库不复制这些实现。
+
+`src/shared/ipc-channels.ts` 是唯一的通道契约。`preload.ts` 和主进程注册都读取它；注册契约之外的通道会直接抛错，而不是悄悄缺失。
+
+长期记忆写在 `data/memory/<scope>/` 下。桌面端用本地资料 id 作为作用域，启动时调用一次 `migrateLegacyMemory`；迁移只做复制，旧全局文件保留，删掉作用域目录即可回到迁移前状态。
+
+`chat:send` 启动 `processMessageStream` 并返回 stream id。主进程转发 `chat:reply-delta`、`chat:reply-done`、`chat:reply-error`；`chat:cancel` 中止当前流。被输出检查拦下的片段不会发送，错误事件里带的是安全替换文本。
 
 ---
 
@@ -174,6 +176,6 @@ docker run -itd -p 2531:2531 -p 2532:2532 --name=gewe gewe
 
 **Language / 语言**
 
-[**English**](README.md) | [**简体中文**](README.zh-CN.md)
+[**English**](README.md) | [**简体中文**](README.zh-CN.md) | [**繁體中文**](README.zh-Hant.md) | [**日本語**](README.ja.md)
 
 </div>

@@ -18,7 +18,7 @@ import { useChat } from "../hooks/useChat";
 import { useTheme } from "../lib/theme";
 
 export default function ChatScreen({ navigation }: any) {
-  const { messages, typing, profile, sendMessage, regenerate, queueSize, onTypingActivity, placeholder } =
+  const { messages, typing, profile, sendMessage, cancelReply, queueSize, onTypingActivity, placeholder } =
     useChat();
   const [draft, setDraft] = useState("");
   const theme = useTheme();
@@ -39,7 +39,14 @@ export default function ChatScreen({ navigation }: any) {
           { backgroundColor: isUser ? theme.primary : theme.surface, borderColor: theme.border },
         ]}
       >
-        <Text style={{ color: isUser ? "#fff" : theme.text, fontSize: 16 }}>{item.content}</Text>
+        {item.content ? (
+          <Text style={{ color: isUser ? "#fff" : theme.text, fontSize: 16 }}>{item.content}</Text>
+        ) : null}
+        {item.error ? (
+          <Text style={{ color: isUser ? "#fff" : theme.textMuted, fontSize: 12, marginTop: 4 }}>
+            {item.error}
+          </Text>
+        ) : null}
       </View>
     );
   };
@@ -86,11 +93,13 @@ export default function ChatScreen({ navigation }: any) {
             blurOnSubmit={false}
           />
           <TouchableOpacity
-            onPress={handleSend}
-            disabled={!draft.trim()}
-            style={[styles.sendBtn, { backgroundColor: draft.trim() ? theme.primary : theme.border }]}
+            onPress={typing ? cancelReply : handleSend}
+            disabled={!typing && !draft.trim()}
+            accessibilityRole="button"
+            accessibilityLabel={typing ? "停止生成" : "发送消息"}
+            style={[styles.sendBtn, { backgroundColor: typing || draft.trim() ? theme.primary : theme.border }]}
           >
-            <Text style={{ color: "#fff", fontWeight: "600" }}>发送</Text>
+            <Text style={{ color: "#fff", fontWeight: "600" }}>{typing ? "停止" : "发送"}</Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

@@ -5,14 +5,13 @@ import { BrowserWindow, app, dialog } from "electron";
 import { resolve } from "node:path";
 import { mkdirSync, existsSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { loadProfile, loadConfig, getDataRoot, writeFileAtomic, writeEnvFile } from "@sixtdreamnight/companion-engine";
-import { logger, GUI_USER_ID } from "@sixtdreamnight/companion-engine";
-import { loadShortTerm } from "@sixtdreamnight/companion-engine";
+import { logger } from "@sixtdreamnight/companion-engine";
 import { validateProfile } from "@sixtdreamnight/companion-engine";
 import { napCatManager } from "./napcat-manager.js";
 import { weChatManager } from "./wechat-manager.js";
 import { safeHandle } from "./handler-utils.js";
 import { updateConfigSchema, profileSchema } from "../shared/ipc-schemas.js";
-import { registerChatHandlers, pipelineInvalidate } from "./handlers/chat-handlers.js";
+import { registerChatHandlers, abortActiveStream, pipelineInvalidate } from "./handlers/chat-handlers.js";
 import { registerSetupHandlers } from "./handlers/setup-handlers.js";
 
 export async function registerIpcHandlers() {
@@ -108,6 +107,12 @@ export async function registerIpcHandlers() {
           model: partial.ai.model,
           apiKey: partial.ai.apiKey || undefined,
           baseUrl: partial.ai.baseUrl,
+          maxTokens: partial.ai.maxTokens,
+          temperature: partial.ai.temperature,
+          backupProvider: partial.ai.backupProvider,
+          backupModel: partial.ai.backupModel,
+          backupApiKey: partial.ai.backupApiKey,
+          backupBaseUrl: partial.ai.backupBaseUrl,
         } : undefined,
         qq: partial.qq ? {
           wsUrl: partial.qq.wsUrl,
@@ -191,31 +196,10 @@ export async function registerIpcHandlers() {
     return null;
   });
 
-  safeHandle("app:export-chat", async (_, format: "json" | "txt") => {
-    try {
-      const history = await loadShortTerm(GUI_USER_ID, 1000);
-      const ext = format === "json" ? "json" : "txt";
-      const result = await dialog.showSaveDialog({
-        defaultPath: `chat-history.${ext}`,
-        filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
-      });
-      if (result.canceled) return { success: false, error: "已取消" };
-      if (format === "json") {
-        writeFileSync(result.filePath!, JSON.stringify(history, null, 2), "utf-8");
-      } else {
-        const lines = history.map(
-          (t) => `[${t.role === "user" ? "用户" : "伴侣"}] ${new Date(t.timestamp).toLocaleString("zh-CN")}\n${t.content}\n`
-        );
-        writeFileSync(result.filePath!, lines.join("\n"), "utf-8");
-      }
-      return { success: true };
-    } catch (err) {
-      return { success: false, error: String(err) };
-    }
-  });
-
   safeHandle("app:reset-data", async () => {
     try {
+      abortActiveStream();
+      pipelineInvalidate();
       const dataRoot = getDataRoot();
       const dataDir = resolve(dataRoot, "data");
       const envPath = resolve(dataRoot, ".env");

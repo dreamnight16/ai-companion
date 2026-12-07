@@ -109,7 +109,10 @@ const MessageBubble = memo(function MessageBubble({
         </div>
 
         <div className="ym-msg__col">
-          <p className="ym-msg__bubble">{message.content}</p>
+          {message.content && <p className="ym-msg__bubble">{message.content}</p>}
+          {message.error && (
+            <p className="ym-msg__error" role="status">{message.error}</p>
+          )}
 
           <div className="ym-msg__meta">
             {showAvatar && (

@@ -80,14 +80,14 @@ const MessageList = memo(function MessageList({
               key={`${msg.time}-${idx}`}
               message={msg}
               showAvatar={mi === 0 || group.messages[mi - 1]?.msg.role !== msg.role}
-              canRegenerate={idx === lastAssistantIdx && msg.role === "partner"}
+              canRegenerate={idx === lastAssistantIdx && msg.role === "partner" && !msg.streaming && !msg.error}
               onRegenerate={onRegenerate}
             />
           ))}
         </section>
       ))}
 
-      {(typing || composing) && (
+      {(typing || composing) && !messages.some((m) => m.streaming) && (
         <div className="ym-msg ym-msg--partner">
           <Avatar style={{ width: 32, height: 32, background: "var(--ym-teal-tint)" }}>
             <AvatarFallback className="bg-transparent">

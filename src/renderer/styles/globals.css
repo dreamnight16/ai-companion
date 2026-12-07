@@ -838,6 +838,11 @@ select,
   background: var(--dn-teal);
   color: var(--dn-text-on-color);
 }
+.ym-msg__error {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dn-text-secondary);
+}
 
 .ym-msg__meta {
   display: flex;

@@ -1,57 +1,78 @@
 /**
  * React Native StorageAdapter — companion-engine 平台 I/O 的移动端实现
  * 使用 react-native-fs (RNFS) 提供持久化文件存储。
+ *
+ * 引擎在 initDataRoot 之后传入的是绝对路径；仍兼容相对路径，便于测试和旧调用。
  */
 
 import RNFS from "react-native-fs";
 import type { StorageAdapter } from "@sixtdreamnight/companion-engine";
 
-const DATA_ROOT = `${RNFS.DocumentDirectoryPath}/yumema`;
+const DATA_ROOT = RNFS.DocumentDirectoryPath + "/yumema";
 
-export const rnStorage: StorageAdapter = {
-  read: async (p: string) => RNFS.readFile(`${DATA_ROOT}/${p}`, "utf8"),
+function resolvePath(p: string): string {
+  return p.startsWith("/") ? p : DATA_ROOT + "/" + p;
+}
 
-  write: async (p: string, d: string) => {
-    const dir = `${DATA_ROOT}/${p}`.split("/").slice(0, -1).join("/");
-    const dirExists = await RNFS.exists(dir);
-    if (!dirExists) await RNFS.mkdir(dir);
-    await RNFS.writeFile(`${DATA_ROOT}/${p}`, d, "utf8");
-  },
+function parentDir(full: string): string {
+  return full.replace(/\/+$/, "").split("/").slice(0, -1).join("/");
+}
 
-  exists: (p: string) => RNFS.exists(`${DATA_ROOT}/${p}`),
+async function ensureDir(dir: string): Promise<void> {
+  if (!dir || dir === "/") return;
+  const parent = parentDir(dir);
+  if (parent && parent !== "/" && !(await RNFS.exists(parent))) {
+    await ensureDir(parent);
+  }
+  if (!(await RNFS.exists(dir))) {
+    await RNFS.mkdir(dir);
+  }
+}
 
-  mkdir: (p: string) => RNFS.mkdir(`${DATA_ROOT}/${p}`),
-
-  readdir: (p: string) =>
-    RNFS.readDir(`${DATA_ROOT}/${p}`).then((files) => files.map((f) => f.name)),
-
-  unlink: (p: string) => RNFS.unlink(`${DATA_ROOT}/${p}`),
-
-  rmdir: async (p: string, o?: { recursive?: boolean }) => {
-    const full = `${DATA_ROOT}/${p}`;
-    if (o?.recursive) {
-      const items = await RNFS.readDir(full);
-      for (const item of items) {
-        if (item.isDirectory()) {
-          await rnStorage.rmdir(`${p}/${item.name}`, { recursive: true });
-        } else {
-          await RNFS.unlink(item.path);
-        }
+async function removeDir(full: string, recursive?: boolean): Promise<void> {
+  if (recursive) {
+    const items = await RNFS.readDir(full);
+    for (const item of items) {
+      if (item.isDirectory()) {
+        await removeDir(item.path, true);
+      } else {
+        await RNFS.unlink(item.path);
       }
     }
-    await RNFS.unlink(full);
+  }
+  await RNFS.unlink(full);
+}
+
+export const rnStorage: StorageAdapter = {
+  read: async (p: string) => RNFS.readFile(resolvePath(p), "utf8"),
+
+  write: async (p: string, d: string) => {
+    const full = resolvePath(p);
+    await ensureDir(parentDir(full));
+    await RNFS.writeFile(full, d, "utf8");
   },
 
+  exists: (p: string) => RNFS.exists(resolvePath(p)),
+
+  mkdir: (p: string) => ensureDir(resolvePath(p)),
+
+  readdir: (p: string) =>
+    RNFS.readDir(resolvePath(p)).then((files) => files.map((f) => f.name)),
+
+  unlink: (p: string) => RNFS.unlink(resolvePath(p)),
+
+  rmdir: (p: string, o?: { recursive?: boolean }) =>
+    removeDir(resolvePath(p), o?.recursive),
+
   stat: async (p: string) => {
-    const s = await RNFS.stat(`${DATA_ROOT}/${p}`);
+    const s = await RNFS.stat(resolvePath(p));
     return { size: Number(s.size), isDirectory: s.isDirectory() };
   },
 
   writeAtomic: async (p: string, d: string) => {
-    const full = `${DATA_ROOT}/${p}`;
-    const dir = full.split("/").slice(0, -1).join("/");
-    if (!(await RNFS.exists(dir))) await RNFS.mkdir(dir);
-    const tmp = `${full}.${Date.now()}.tmp`;
+    const full = resolvePath(p);
+    await ensureDir(parentDir(full));
+    const tmp = full + "." + Date.now() + ".tmp";
     await RNFS.writeFile(tmp, d, "utf8");
     await RNFS.moveFile(tmp, full);
   },

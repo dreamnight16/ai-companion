@@ -2,12 +2,12 @@
 
 # 夢間 / Yumema
 
-[![Release](https://img.shields.io/badge/release-v0.2.3-blue)](https://github.com/dreamnight16/ai-companion/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > 一個安靜的桌面空間，用來聊天、整理記憶和設定日常互動。
 
-**目前版本：v0.2.3**
+**目前原始碼版本：v0.3.0** — 桌面端與行動端都透過 `companion-engine` 的公開套件 API 接入。
 
 夢間 (Yumema) 是一個以可設定語言模型為基礎的桌面伴侶應用。你可以設定資料、說話方式和記憶，透過 QQ、微信或應用程式內聊天。完成精靈後即可開始使用。
 
@@ -15,14 +15,15 @@
 
 ## 功能
 
-- **桌面應用** — macOS / Windows / Linux，雙擊安裝，支援自動更新
-- **引導式設定** — 16 步完成資料、模型和渠道設定
-- **直接聊天** — 應用程式內聊天，即時通訊風格氣泡
+- **桌面應用** — macOS / Windows / Linux，可安裝建置，支援自動更新
+- **引導式設定** — 在同一個精靈中完成資料、模型與渠道設定
+- **直接聊天** — 應用程式內聊天，逐 token 串流顯示，可隨時停止
+- **失敗可見** — 供應商錯誤與被攔截的回覆會留在對話中，不會悄悄結束本輪
 - **QQ 機器人** — 接入 QQ 群聊/私聊，掃碼登入
 - **微信機器人** — 接入微信私聊/群聊，應用程式內一鍵啟動 Docker 服務
 - **資料可設定** — 年齡、職業、愛好、說話方式和日常節奏
 - **時間感知** — 知道早晚、週末、節日，會主動問候
-- **記憶系統** — 常聊的事會記住，不常提的慢慢忘記
+- **記憶作用域** — 長期記憶依會話作用域存放，陳舊事實隨時間遞減
 - **關係設定** — 選擇初始模式，並可隨時調整
 - **安全過濾** — 敏感內容過濾，保護隱私
 - **測試回饋** — 內建問卷，幫助產品持續改進
@@ -31,7 +32,9 @@
 
 ## 版本狀態
 
-**v0.2.3** — 目前為測試版，功能持續迭代中。使用後歡迎透過內建問卷提交回饋。
+**v0.3.0** — 原始碼版本，功能仍在迭代。使用後歡迎透過內建問卷提交回饋。這個版本號不代表應用程式商店已發布對應版本。
+
+記憶作用域 API 與串流錯誤型別位於 `companion-engine`。建置時必須解析到包含這些改動的引擎版本；本儲存庫不內建第二份 runtime。
 
 ---
 
@@ -48,10 +51,13 @@
 ### 從原始碼執行
 
 ```bash
-# 前置需求：Node.js 18+
+# 前置需求：Node.js 20+
 git clone https://github.com/dreamnight16/ai-companion.git
-cd Yumema
+cd ai-companion
 npm install
+
+# 測試
+npm test
 
 # 開發模式
 npm run dev
@@ -73,7 +79,8 @@ npm run setup
 | 建置工具 | electron-vite 5 |
 | 前端 | React 19 + TypeScript + Tailwind CSS 4 |
 | UI 元件 | shadcn/ui + Radix UI + lucide-react |
-| AI 引擎 | Vercel AI SDK (Claude / GPT / DeepSeek) |
+| 執行環境 | companion-engine（公開套件 API） |
+| AI 傳輸 | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ 適配器 | NapCatQQ (OneBot v11) |
 | 微信適配器 | Gewechat HTTP API |
 | 自動更新 | electron-updater + GitHub Releases |
@@ -84,46 +91,41 @@ npm run setup
 ## 目錄結構
 
 ```
-yumema/
+ai-companion/
 ├── src/
-│   ├── core/           # 純邏輯（CLI/GUI 共用）
-│   │   ├── config.ts       # 設定管理（AI / QQ / 微信）
-│   │   ├── pipeline.ts     # 訊息處理管線
-│   │   ├── girlfriend.ts   # 人格引擎
-│   │   ├── relationship.ts # 關係管理
-│   │   ├── memory.ts       # 記憶系統
-│   │   ├── safety.ts       # 安全過濾
-│   │   ├── search.ts       # 網路搜尋
-│   │   ├── scheduler.ts    # 排程任務
-│   │   └── utils.ts        # 工具函式
-│   ├── adapters/
-│   │   ├── onebot.ts       # QQ WebSocket 適配器
-│   │   └── wechat.ts       # 微信 HTTP API 適配器
-│   ├── cli/             # CLI 入口
-│   │   ├── index.ts        # 終端 / QQ / 微信 聊天
-│   │   └── setup.ts        # CLI 設定精靈
-│   ├── main/            # Electron 主程序
-│   │   ├── index.ts        # 視窗管理 + 自動更新
-│   │   ├── preload.ts      # contextBridge API
-│   │   ├── ipc-handlers.ts # IPC 頻道實作
-│   │   ├── napcat-manager.ts # NapCatQQ 管理
-│   │   └── wechat-manager.ts # Gewechat Docker 管理
-│   └── renderer/        # React 渲染程序
-│       ├── App.tsx         # HashRouter 路由
-│       ├── pages/          # SetupWizard / ChatWindow / NapCatSetup
-│       ├── components/     # wizard/ chat/ shared/
-│       │   ├── ui/         # shadcn/ui 元件 (Button/Badge/Card/Dialog/Select/Slider/Sheet/Tabs)
-│       │   ├── wizard/     # 14 個設定精靈步驟
-│       │   ├── chat/       # MessageBubble / MessageList / MessageInput
-│       │   └── shared/     # SettingsDialog / UpdateToast / SurveyDialog / ErrorBoundary / CardSelect
-│       ├── hooks/          # useSetupWizard / useChat
-│       ├── lib/            # cn() 工具函式
-│       └── styles/         # globals.css (設計令牌)
-├── data/                # 執行時期資料（對話記錄、設定）
-├── dist/                # 建置輸出
-├── docs/                # 專案文件
-└── resources/           # 應用圖示
+│   ├── core/index.ts        # 對 companion-engine 的再匯出橋
+│   ├── shared/
+│   │   ├── ipc-channels.ts  # preload 與主程序共用的通道契約
+│   │   └── ipc-schemas.ts   # IPC 載荷的 zod 結構
+│   ├── adapters/            # QQ / 微信協定轉接
+│   ├── cli/                 # 終端機入口
+│   ├── main/
+│   │   ├── index.ts         # 視窗生命週期、記憶遷移、自動更新
+│   │   ├── preload.ts       # contextBridge API
+│   │   ├── handler-utils.ts # 註冊通道時的契約守衛
+│   │   ├── ipc-handlers.ts  # 應用、設定、頭像與資料通道
+│   │   └── handlers/        # chat 與 setup 通道
+│   └── renderer/            # React 渲染程序（pages / components / hooks）
+├── mobile/                  # React Native 用戶端
+│   ├── App.tsx
+│   └── src/                 # adapters / hooks / screens / lib
+├── data/                    # 執行時期資料（資料、對話、記憶）
+├── dist/                    # 建置輸出
+├── docs/                    # 專案文件
+└── resources/               # 應用圖示
 ```
+
+---
+
+## 執行環境邊界
+
+`src/core/index.ts` 只做 `@sixtdreamnight/companion-engine` 的再匯出。桌面端與 `mobile/` 都直接呼叫該套件的管線、記憶、供應商建構與安全檢查；本儲存庫不複製這些實作。
+
+`src/shared/ipc-channels.ts` 是唯一的通道契約。`preload.ts` 與主程序註冊都讀取它；註冊契約之外的通道會直接拋錯，而不是悄悄消失。
+
+長期記憶寫在 `data/memory/<scope>/` 下。桌面端以本機資料 id 作為作用域，啟動時呼叫一次 `migrateLegacyMemory`；遷移只做複製，舊全域檔案保留，刪除作用域目錄即可回到遷移前狀態。
+
+`chat:send` 啟動 `processMessageStream` 並回傳 stream id。主程序轉發 `chat:reply-delta`、`chat:reply-done`、`chat:reply-error`；`chat:cancel` 中止目前串流。被輸出檢查攔下的片段不會送出，錯誤事件帶的是安全替換文字。
 
 ---
 

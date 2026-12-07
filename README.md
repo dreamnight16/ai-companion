@@ -2,7 +2,7 @@
 
 # Yumema (梦间)
 
-[![Release](https://img.shields.io/badge/release-v0.2.3-blue)](https://github.com/dreamnight16/ai-companion/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > A quiet desktop space for conversation, memory, and the routines you choose.
@@ -11,20 +11,21 @@ A desktop companion built around a configurable language model. Define a profile
 keep a local conversation history, and connect in-app, through QQ, or via WeChat.
 Install it, complete the setup, and start a conversation.
 
-**Current version: v0.2.3**
+**Current source version: v0.3.0** — desktop and mobile consume the public `companion-engine` package API.
 
 ---
 
 ## Features
 
-- **Desktop App** — macOS / Windows / Linux, double-click to install, auto-update
-- **Guided Setup** — 16-step wizard for profile, model, and channel settings
-- **Direct Chat** — In-app chat with instant-messaging style bubbles
+- **Desktop App** — macOS / Windows / Linux, installable build, auto-update
+- **Guided Setup** — Profile, model, and channel configuration in one wizard
+- **Direct Chat** — In-app chat with real token streaming and a stop control
+- **Visible Failures** — Provider errors and blocked replies stay in the conversation instead of closing it silently
 - **QQ Bot** — Connect to QQ groups/DMs, QR code login
 - **WeChat Bot** — Connect to WeChat DMs/groups, one-click Docker launch in-app
 - **Configurable Profile** — Age, occupation, hobbies, speaking style, and routines
 - **Time Awareness** — Knows morning/evening, weekends, holidays, initiates greetings
-- **Memory System** — Remembers frequent topics, forgets stale ones
+- **Scoped Memory** — Long-term memory stored per conversation scope; stale facts decay
 - **Relationship Settings** — Choose the starting mode and adjust it over time
 - **Safety Filtering** — Sensitive content filtering, privacy protection
 - **Feedback Loop** — Built-in survey for product improvement
@@ -33,7 +34,9 @@ Install it, complete the setup, and start a conversation.
 
 ## Version Status
 
-**v0.2.3** — Current beta release. Features are actively iterating. Feedback welcome via the in-app survey.
+**v0.3.0** — Source version. Features are still iterating; feedback is welcome through the in-app survey. The package version does not imply that a store release exists.
+
+The memory-scoping API and streaming error types used here live in `companion-engine`. Builds must resolve an engine version that contains them; this repository does not vendor a second copy of the runtime.
 
 ---
 
@@ -50,10 +53,13 @@ Download the installer for your platform from [Releases](https://github.com/drea
 ### Run from Source
 
 ```bash
-# Prerequisites: Node.js 18+
+# Prerequisites: Node.js 20+
 git clone https://github.com/dreamnight16/ai-companion.git
-cd Yumema
+cd ai-companion
 npm install
+
+# Tests
+npm test
 
 # Development mode
 npm run dev
@@ -75,7 +81,8 @@ npm run setup
 | Build Tooling | electron-vite 5 |
 | Frontend | React 19 + TypeScript + Tailwind CSS 4 |
 | UI Components | shadcn/ui + Radix UI + lucide-react |
-| AI Engine | Vercel AI SDK (Claude / GPT / DeepSeek) |
+| Runtime | companion-engine (public package API) |
+| AI Transport | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ Adapter | NapCatQQ (OneBot v11) |
 | WeChat Adapter | Gewechat HTTP API |
 | Auto Update | electron-updater + GitHub Releases |
@@ -86,46 +93,41 @@ npm run setup
 ## Directory Structure
 
 ```
-yumema/
+ai-companion/
 ├── src/
-│   ├── core/           # Pure logic (shared by CLI/GUI)
-│   │   ├── config.ts       # Configuration management
-│   │   ├── pipeline.ts     # Message processing pipeline
-│   │   ├── girlfriend.ts   # Personality engine
-│   │   ├── relationship.ts # Relationship management
-│   │   ├── memory.ts       # Memory system
-│   │   ├── safety.ts       # Safety filtering
-│   │   ├── search.ts       # Web search
-│   │   ├── scheduler.ts    # Scheduled tasks
-│   │   └── utils.ts        # Utility functions
-│   ├── adapters/
-│   │   ├── onebot.ts       # QQ WebSocket adapter
-│   │   └── wechat.ts       # WeChat HTTP API adapter
-│   ├── cli/             # CLI entry points
-│   │   ├── index.ts        # Terminal / QQ / WeChat chat
-│   │   └── setup.ts        # CLI setup wizard
-│   ├── main/            # Electron main process
-│   │   ├── index.ts        # Window management + auto-update
-│   │   ├── preload.ts      # contextBridge API
-│   │   ├── ipc-handlers.ts # IPC channel implementation
-│   │   ├── napcat-manager.ts # NapCatQQ management
-│   │   └── wechat-manager.ts # Gewechat Docker management
-│   └── renderer/        # React renderer process
-│       ├── App.tsx         # HashRouter routing
-│       ├── pages/          # SetupWizard / ChatWindow / NapCatSetup
-│       ├── components/     # wizard/ chat/ shared/
-│       │   ├── ui/         # shadcn/ui components
-│       │   ├── wizard/     # 14 setup wizard steps
-│       │   ├── chat/       # MessageBubble / MessageList / MessageInput
-│       │   └── shared/     # SettingsDialog / UpdateToast / SurveyDialog / ErrorBoundary
-│       ├── hooks/          # useSetupWizard / useChat
-│       ├── lib/            # cn() utility
-│       └── styles/         # globals.css (design tokens)
-├── data/                # Runtime data (chat logs, config)
-├── dist/                # Build output
-├── docs/                # Project documentation
-└── resources/           # App icons
+│   ├── core/index.ts        # Re-export bridge to companion-engine
+│   ├── shared/
+│   │   ├── ipc-channels.ts  # Channel contract shared by preload and main
+│   │   └── ipc-schemas.ts   # zod payload schemas
+│   ├── adapters/            # QQ / WeChat protocol adapters
+│   ├── cli/                 # Terminal entry points
+│   ├── main/
+│   │   ├── index.ts         # Window lifecycle, memory migration, auto-update
+│   │   ├── preload.ts       # contextBridge API
+│   │   ├── handler-utils.ts # Guard for handler registration
+│   │   ├── ipc-handlers.ts  # App, settings, avatar, and data handlers
+│   │   └── handlers/        # chat and setup handlers
+│   └── renderer/            # React renderer (pages, components, hooks)
+├── mobile/                  # React Native client
+│   ├── App.tsx
+│   └── src/                 # adapters, hooks, screens, lib
+├── data/                    # Runtime data (profile, conversations, memory)
+├── dist/                    # Build output
+├── docs/                    # Project documentation
+└── resources/               # App icons
 ```
+
+---
+
+## Runtime Boundary
+
+`src/core/index.ts` only re-exports `@sixtdreamnight/companion-engine`. The Electron app and `mobile/` call that package directly for the pipeline, memory, provider construction, and safety checks; this repository does not copy them.
+
+`src/shared/ipc-channels.ts` is the single channel contract. `preload.ts` and handler registration both read it, and registering a channel outside the contract throws instead of disappearing silently.
+
+Long-term memory is written under `data/memory/<scope>/`. The desktop app uses the local profile id as the scope and calls `migrateLegacyMemory` once at startup. The migration copies the old global files and leaves them in place, so deleting the scoped directory returns to the previous state.
+
+`chat:send` starts `processMessageStream` and returns a stream id. The main process forwards `chat:reply-delta`, `chat:reply-done`, and `chat:reply-error`; `chat:cancel` aborts the active stream. A chunk rejected by the output check is never sent, and the error event carries the safe replacement instead.
 
 ---
 

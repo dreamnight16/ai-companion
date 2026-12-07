@@ -1,53 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
-
-const VALID_INVOKE_CHANNELS = [
-  "app:get-state",
-  "app:get-mbti-types",
-  "app:get-version",
-  "app:check-update",
-  "app:download-update",
-  "app:install-update",
-  "app:pick-avatar",
-  "app:get-avatar",
-  "app:export-profile",
-  "app:import-profile",
-  "app:export-chat",
-  "app:reset-data",
-  "setup:parse-description",
-  "setup:save-profile",
-  "setup:import-card",
-  "chat:send",
-  "chat:load-history",
-  "chat:regenerate",
-  "chat:search",
-  "window:transition-to-chat",
-  "napcat:get-status",
-  "napcat:start",
-  "napcat:stop",
-  "wechat:get-status",
-  "wechat:start",
-  "wechat:stop",
-  "settings:get-config",
-  "settings:update-config",
-  "settings:update-profile",
-  "memory:get-facts",
-  "memory:update-fact",
-  "memory:delete-fact",
-  "survey:submit",
-  "feedback:submit",
-];
-
-const VALID_ON_CHANNELS = [
-  "napcat:status-changed",
-  "napcat:qr-ready",
-  "wechat:status-changed",
-  "chat:reply-chunk",
-  "chat:typing",
-  "app:update-status",
-];
+import {
+  EVENT_CHANNELS,
+  INVOKE_CHANNELS,
+  isEventChannel,
+  isInvokeChannel,
+} from "../shared/ipc-channels";
 
 function safeInvoke(channel: string, ...args: unknown[]) {
-  if (!VALID_INVOKE_CHANNELS.includes(channel)) {
+  if (!isInvokeChannel(channel)) {
     return Promise.reject(new Error(`Blocked invoke on unlisted channel: ${channel}`));
   }
   return ipcRenderer.invoke(channel, ...args);
@@ -119,7 +79,10 @@ const api = {
   importProfile: () => safeInvoke("app:import-profile"),
 
   // 聊天记录导出
-  exportChat: (format: "json" | "txt" | "md") => safeInvoke("app:export-chat", format),
+  exportChat: (format: "json" | "txt" | "md") => safeInvoke("chat:export", format),
+
+  // 停止当前生成
+  cancelChat: () => safeInvoke("chat:cancel"),
 
   // 消息反馈
   submitFeedback: (data: { type: string; userMessage: string; aiReply: string; correctionText?: string }) =>
@@ -135,7 +98,7 @@ const api = {
 
   // 监听主进程推送事件
   on: (channel: string, callback: (...args: unknown[]) => void) => {
-    if (VALID_ON_CHANNELS.includes(channel)) {
+    if (isEventChannel(channel)) {
       const listener = (_: Electron.IpcRendererEvent, ...args: unknown[]) =>
         callback(...args);
       ipcRenderer.on(channel, listener);
@@ -147,4 +110,5 @@ const api = {
 
 contextBridge.exposeInMainWorld("api", api);
 
+export { EVENT_CHANNELS, INVOKE_CHANNELS };
 export type VPapi = typeof api;

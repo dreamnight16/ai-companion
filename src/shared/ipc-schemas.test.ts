@@ -48,6 +48,17 @@ describe("ipc-schemas", () => {
       const result = aiConfigSchema.safeParse({ provider: "openai", temperature: 2.1 });
       expect(result.success).toBe(false);
     });
+
+    it("accepts a backup provider with its own base URL", () => {
+      const result = aiConfigSchema.safeParse({
+        provider: "openai",
+        backupProvider: "openai-compatible",
+        backupModel: "backup-model",
+        backupApiKey: "backup-key",
+        backupBaseUrl: "http://127.0.0.1:11434/v1",
+      });
+      expect(result.success).toBe(true);
+    });
   });
 
   describe("qqConfigSchema", () => {
@@ -111,6 +122,38 @@ describe("ipc-schemas", () => {
         partner_gender: "female",
         relationship_type: "girlfriend",
         relationship_mode: "slow_burn",
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it("accepts custom_style as the structured object the wizard sends", () => {
+      const result = profileSchema.safeParse({
+        name: "梦夜",
+        user_gender: "female",
+        partner_gender: "male",
+        relationship_type: "boyfriend",
+        relationship_mode: "slow_burn",
+        custom_style: {
+          emoticons: ">_<",
+          verbal_tics: ["嗯"],
+          catchphrases: ["晚安"],
+          typing_quirks: "省略句号",
+        },
+        opinions: { "周末": "喜欢安静" },
+        user_nickname: "小梦",
+        user_timezone: "Asia/Shanghai",
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it("rejects custom_style as a string", () => {
+      const result = profileSchema.safeParse({
+        name: "梦夜",
+        user_gender: "female",
+        partner_gender: "male",
+        relationship_type: "boyfriend",
+        relationship_mode: "slow_burn",
+        custom_style: ">_<",
       });
       expect(result.success).toBe(false);
     });

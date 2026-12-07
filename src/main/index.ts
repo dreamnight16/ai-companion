@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import electronUpdater from "electron-updater";
 const { autoUpdater } = electronUpdater;
 import { registerIpcHandlers } from "./ipc-handlers.js";
-import { loadProfile, loadConfig, getDataRoot, initDataRoot } from "@sixtdreamnight/companion-engine";
+import { loadProfile, loadConfig, getDataRoot, initDataRoot, migrateLegacyMemory } from "@sixtdreamnight/companion-engine";
 import { logger, setLogFile, GUI_USER_ID } from "@sixtdreamnight/companion-engine";
 import { startScheduler } from "@sixtdreamnight/companion-engine";
 import { napCatManager } from "./napcat-manager.js";
@@ -165,6 +165,18 @@ app.whenReady().then(async () => {
 
   // 启用文件日志输出
   await setLogFile(join(getDataRoot(), "logs", "app.log"));
+
+  // 旧版全局记忆迁移到 GUI 用户作用域：复制，不删除旧文件，可回退
+  try {
+    const migration = await migrateLegacyMemory(GUI_USER_ID);
+    if (migration.migrated) {
+      logger.info("Migrated legacy memory", { scope: migration.scope, files: migration.copied });
+    } else {
+      logger.info("No legacy memory migration", { reason: migration.reason });
+    }
+  } catch (err) {
+    logger.warn("Legacy memory migration failed", { error: err instanceof Error ? err.message : String(err) });
+  }
 
   // 启动时校验 AI API Key（缺失仅告警，不阻断启动 — 用户可在设置向导中补配）
   const startupConfig = await loadConfig();

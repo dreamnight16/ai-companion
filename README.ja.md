@@ -2,12 +2,12 @@
 
 # 夢間 / Yumema
 
-[![Release](https://img.shields.io/badge/release-v0.2.3-blue)](https://github.com/dreamnight16/ai-companion/releases)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > 会話、記憶、日々の設定をまとめる静かなデスクトップ空間。
 
-**現在のバージョン：v0.2.3**
+**現在のソースバージョン：v0.3.0** — デスクトップ版とモバイル版は `companion-engine` の公開パッケージ API を直接利用します。
 
 夢間（Yumema）は設定可能な言語モデルを使うデスクトップコンパニオンです。プロフィール、話し方、記憶を設定し、QQ、WeChat、またはアプリ内で会話できます。ウィザードを完了すれば使い始められます。
 
@@ -15,14 +15,15 @@
 
 ## 機能
 
-- **デスクトップアプリ** — macOS / Windows / Linux、ダブルクリックインストール、自動更新対応
-- **ガイド付きセットアップ** — プロフィール、モデル、接続先を16ステップで設定
-- **直接チャット** — アプリ内チャット、インスタントメッセージ形式のバブル
+- **デスクトップアプリ** — macOS / Windows / Linux、インストール可能なビルド、自動更新対応
+- **ガイド付きセットアップ** — プロフィール、モデル、接続先を1つのウィザードで設定
+- **直接チャット** — アプリ内チャット、トークン単位のストリーミング表示、いつでも停止可能
+- **失敗が見える** — プロバイダーエラーやブロックされた返信は会話に残り、黙って終了しない
 - **QQボット** — QQグループ/個人チャット対応、QRコードでログイン
 - **WeChatボット** — WeChat個人/グループチャット対応、アプリ内でDockerサービスをワンクリック起動
 - **プロフィール設定** — 年齢、職業、趣味、話し方、生活リズムを設定
 - **時間認識** — 朝晩、週末、祝日を把握し、自発的に挨拶
-- **記憶システム** — よく話すことは覚え、あまり話題にならないことは徐々に忘れる
+- **記憶スコープ** — 長期記憶を会話スコープごとに保存し、古い事実は時間とともに減衰
 - **関係設定** — 初期モードを選び、あとから調整可能
 - **安全フィルター** — センシティブな内容をフィルタリング、プライバシー保護
 - **テストフィードバック** — 内蔵アンケートで製品の継続的改善を支援
@@ -31,7 +32,9 @@
 
 ## バージョン状況
 
-**v0.2.3** — 現在はベータ版です。機能は継続的に改善されています。ご利用後は内蔵アンケートからフィードバックをお寄せください。
+**v0.3.0** — ソースバージョンです。機能は継続的に改善中です。ご利用後は内蔵アンケートからフィードバックをお寄せください。この番号はストアでリリース済みであることを意味しません。
+
+記憶スコープ API とストリーミングのエラー型は `companion-engine` 側にあります。ビルド時はこれらの変更を含むエンジンに解決される必要があり、本リポジトリは runtime の複製を持ちません。
 
 ---
 
@@ -48,10 +51,13 @@
 ### ソースコードから実行
 
 ```bash
-# 前提条件：Node.js 18+
+# 前提条件：Node.js 20+
 git clone https://github.com/dreamnight16/ai-companion.git
-cd Yumema
+cd ai-companion
 npm install
+
+# テスト
+npm test
 
 # 開発モード
 npm run dev
@@ -73,7 +79,8 @@ npm run setup
 | ビルドツール | electron-vite 5 |
 | フロントエンド | React 19 + TypeScript + Tailwind CSS 4 |
 | UIコンポーネント | shadcn/ui + Radix UI + lucide-react |
-| AIエンジン | Vercel AI SDK (Claude / GPT / DeepSeek) |
+| ランタイム | companion-engine（公開パッケージ API） |
+| AIトランスポート | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQアダプター | NapCatQQ (OneBot v11) |
 | WeChatアダプター | Gewechat HTTP API |
 | 自動更新 | electron-updater + GitHub Releases |
@@ -84,46 +91,41 @@ npm run setup
 ## ディレクトリ構造
 
 ```
-yumema/
+ai-companion/
 ├── src/
-│   ├── core/           # 純粋なロジック（CLI/GUI共通）
-│   │   ├── config.ts       # 設定管理（AI / QQ / WeChat）
-│   │   ├── pipeline.ts     # メッセージ処理パイプライン
-│   │   ├── girlfriend.ts   # 人格エンジン
-│   │   ├── relationship.ts # 関係管理
-│   │   ├── memory.ts       # 記憶システム
-│   │   ├── safety.ts       # 安全フィルター
-│   │   ├── search.ts       # インターネット検索
-│   │   ├── scheduler.ts    # スケジュールタスク
-│   │   └── utils.ts        # ユーティリティ関数
-│   ├── adapters/
-│   │   ├── onebot.ts       # QQ WebSocket アダプター
-│   │   └── wechat.ts       # WeChat HTTP API アダプター
-│   ├── cli/             # CLI エントリーポイント
-│   │   ├── index.ts        # ターミナル / QQ / WeChat チャット
-│   │   └── setup.ts        # CLI セットアップウィザード
-│   ├── main/            # Electron メインプロセス
-│   │   ├── index.ts        # ウィンドウ管理 + 自動更新
-│   │   ├── preload.ts      # contextBridge API
-│   │   ├── ipc-handlers.ts # IPC チャンネル実装
-│   │   ├── napcat-manager.ts # NapCatQQ 管理
-│   │   └── wechat-manager.ts # Gewechat Docker 管理
-│   └── renderer/        # React レンダラープロセス
-│       ├── App.tsx         # HashRouter ルーティング
-│       ├── pages/          # SetupWizard / ChatWindow / NapCatSetup
-│       ├── components/     # wizard/ chat/ shared/
-│       │   ├── ui/         # shadcn/ui コンポーネント (Button/Badge/Card/Dialog/Select/Slider/Sheet/Tabs)
-│       │   ├── wizard/     # 14のセットアップウィザードステップ
-│       │   ├── chat/       # MessageBubble / MessageList / MessageInput
-│       │   └── shared/     # SettingsDialog / UpdateToast / SurveyDialog / ErrorBoundary / CardSelect
-│       ├── hooks/          # useSetupWizard / useChat
-│       ├── lib/            # cn() ユーティリティ関数
-│       └── styles/         # globals.css (デザイントークン)
-├── data/                # 実行時データ（会話記録、設定）
-├── dist/                # ビルド出力
-├── docs/                # プロジェクトドキュメント
-└── resources/           # アプリアイコン
+│   ├── core/index.ts        # companion-engine への再エクスポートブリッジ
+│   ├── shared/
+│   │   ├── ipc-channels.ts  # preload とメインプロセスが共有するチャンネル契約
+│   │   └── ipc-schemas.ts   # IPC ペイロードの zod スキーマ
+│   ├── adapters/            # QQ / WeChat プロトコルアダプター
+│   ├── cli/                 # ターミナルエントリーポイント
+│   ├── main/
+│   │   ├── index.ts         # ウィンドウ管理、記憶移行、自動更新
+│   │   ├── preload.ts       # contextBridge API
+│   │   ├── handler-utils.ts # チャンネル登録時の契約ガード
+│   │   ├── ipc-handlers.ts  # アプリ、設定、アバター、データのハンドラー
+│   │   └── handlers/        # chat と setup のハンドラー
+│   └── renderer/            # React レンダラー（pages / components / hooks）
+├── mobile/                  # React Native クライアント
+│   ├── App.tsx
+│   └── src/                 # adapters / hooks / screens / lib
+├── data/                    # 実行時データ（プロフィール、会話、記憶）
+├── dist/                    # ビルド出力
+├── docs/                    # プロジェクトドキュメント
+└── resources/               # アプリアイコン
 ```
+
+---
+
+## ランタイム境界
+
+`src/core/index.ts` は `@sixtdreamnight/companion-engine` の再エクスポートだけを行います。デスクトップ版と `mobile/` は、パイプライン、記憶、プロバイダー構築、安全チェックをこのパッケージから直接呼び出します。本リポジトリは実装を複製していません。
+
+`src/shared/ipc-channels.ts` が唯一のチャンネル契約です。`preload.ts` とメインプロセスの登録がこれを読み、契約外のチャンネルは黙って消えるのではなく登録時に例外になります。
+
+長期記憶は `data/memory/<scope>/` に保存されます。デスクトップ版はローカルプロフィール id をスコープにし、起動時に `migrateLegacyMemory` を1回呼びます。移行はコピーのみで旧グローバルファイルを残すため、スコープディレクトリを削除すれば移行前の状態に戻せます。
+
+`chat:send` は `processMessageStream` を開始し、stream id を返します。メインプロセスは `chat:reply-delta`、`chat:reply-done`、`chat:reply-error` を転送し、`chat:cancel` が現在のストリームを中止します。出力チェックで拒否された断片は送信されず、エラーイベントに安全な代替テキストが入ります。
 
 ---
 

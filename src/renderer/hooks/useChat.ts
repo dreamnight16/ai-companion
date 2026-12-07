@@ -5,7 +5,20 @@ export interface ChatMessage {
   role: "user" | "partner";
   content: string;
   time: string;
+  streamId?: string;
+  streaming?: boolean;
+  error?: string;
 }
+
+type StreamDelta = { streamId: string; delta: string; text?: string };
+type StreamDone = { streamId: string; text: string };
+type StreamError = {
+  streamId: string;
+  code: string;
+  message: string;
+  text?: string;
+  replace?: boolean;
+};
 
 // ---- Adaptive send detection 阈值 ----
 const BURST_WINDOW = 2000;   // 2 秒内连续 Enter → burst 模式
@@ -27,6 +40,18 @@ export function useChat() {
   const sendTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastKeystrokeRef = useRef(0);
   const typingRef = useRef(false);
+
+  const stopTyping = useCallback(() => {
+    setTyping(false);
+    typingRef.current = false;
+  }, []);
+
+  const appendError = useCallback((message: string) => {
+    setMessages((prev) => [
+      ...prev,
+      { role: "partner", content: "", time: new Date().toISOString(), error: message },
+    ]);
+  }, []);
 
   // ---- IPC 事件 + 初始化 ----
   useEffect(() => {
@@ -63,19 +88,78 @@ export function useChat() {
       setComposing(d.active);
     });
 
-    const unsubChunk = window.api.on("chat:reply-chunk", (data: unknown) => {
-      const d = data as { text: string; index: number; total: number };
-      const now = new Date().toISOString();
+    const unsubDelta = window.api.on("chat:reply-delta", (data: unknown) => {
+      const d = data as StreamDelta;
       setComposing(false);
-      setMessages((prev) => [...prev, { role: "partner", content: d.text, time: now }]);
-      if (d.index === d.total - 1) {
-        setTyping(false);
-        typingRef.current = false;
-      }
+      setMessages((prev) => {
+        const idx = prev.findIndex((m) => m.streamId === d.streamId);
+        if (idx >= 0) {
+          const next = [...prev];
+          const current = next[idx];
+          next[idx] = {
+            ...current,
+            content: typeof d.text === "string" ? d.text : current.content + d.delta,
+            streaming: true,
+            error: undefined,
+          };
+          return next;
+        }
+        return [...prev, {
+          role: "partner",
+          content: typeof d.text === "string" ? d.text : d.delta,
+          time: new Date().toISOString(),
+          streamId: d.streamId,
+          streaming: true,
+        }];
+      });
     });
 
-    return () => { unsubTyping(); unsubChunk(); };
-  }, []);
+    const unsubDone = window.api.on("chat:reply-done", (data: unknown) => {
+      const d = data as StreamDone;
+      setMessages((prev) => prev.map((m) => m.streamId === d.streamId
+        ? { ...m, content: d.text || m.content, streaming: false }
+        : m));
+      stopTyping();
+    });
+
+    const unsubError = window.api.on("chat:reply-error", (data: unknown) => {
+      const d = data as StreamError;
+      setMessages((prev) => {
+        const idx = prev.findIndex((m) => m.streamId === d.streamId);
+        if (idx < 0) {
+          // 已被新请求取代的旧流不再补一条已停止提示
+          if (d.code === "cancelled") return prev;
+          return [...prev, {
+            role: "partner",
+            content: d.text || "",
+            time: new Date().toISOString(),
+            streamId: d.streamId,
+            error: d.message,
+          }];
+        }
+        const next = [...prev];
+        const current = next[idx];
+        const content = d.replace ? (d.text || "") : (d.text || current.content);
+        next[idx] = {
+          ...current,
+          content,
+          streaming: false,
+          error: d.message,
+        };
+        return next;
+      });
+      // 取消事件可能来自被新请求取代的旧流；此时 typing 属于新流，不能在这里清掉。
+      // 用户主动停止由 cancelReply 立即收尾；其他错误属于当前流，必须收尾。
+      if (d.code !== "cancelled") stopTyping();
+    });
+
+    return () => {
+      unsubTyping();
+      unsubDelta();
+      unsubDone();
+      unsubError();
+    };
+  }, [stopTyping]);
 
   // ---- 自动滚到底部 ----
   useEffect(() => {
@@ -104,16 +188,19 @@ export function useChat() {
     typingRef.current = true;
     enterHistoryRef.current = [];
     try {
-      const result = await window.api.sendMessage(msgs.join("\n"));
-      if (result && typeof result === "object" && "success" in result && !result.success) {
-        setTyping(false);
-        typingRef.current = false;
+      const result = await window.api.sendMessage(msgs.join("\n")) as {
+        success: boolean;
+        error?: string;
+      };
+      if (result && result.success === false) {
+        appendError(result.error || "发送失败");
+        stopTyping();
       }
-    } catch {
-      setTyping(false);
-      typingRef.current = false;
+    } catch (err) {
+      appendError(err instanceof Error ? err.message : "发送失败");
+      stopTyping();
     }
-  }, []);
+  }, [appendError, stopTyping]);
 
   // ---- 启动/重置发送定时器 ----
   const scheduleFlush = useCallback(() => {
@@ -184,7 +271,7 @@ export function useChat() {
       setPending(true);
       scheduleFlush();
     }
-  }, [typingRef, showUserBubble, scheduleFlush]);
+  }, [showUserBubble, scheduleFlush]);
 
   // ---- 重新生成最后一条 AI 回复 ----
   const regenerate = useCallback(async () => {
@@ -196,20 +283,33 @@ export function useChat() {
     setTyping(true);
     typingRef.current = true;
     try {
-      const result = await window.api.regenerateLast();
-      if (!(result as { success: boolean }).success) {
-        setTyping(false);
-        typingRef.current = false;
+      const result = await window.api.regenerateLast() as {
+        success: boolean;
+        error?: string;
+      };
+      if (!result || result.success === false) {
+        appendError(result?.error || "重新生成失败");
+        stopTyping();
       }
-    } catch {
-      setTyping(false);
-      typingRef.current = false;
+    } catch (err) {
+      appendError(err instanceof Error ? err.message : "重新生成失败");
+      stopTyping();
     }
-  }, []);
+  }, [appendError, stopTyping]);
+
+  // ---- 停止当前生成；最终状态由 chat:reply-error 事件落盘 ----
+  const cancelReply = useCallback(async () => {
+    try {
+      await window.api.cancelChat();
+      stopTyping();
+    } catch {
+      stopTyping();
+    }
+  }, [stopTyping]);
 
   return {
     messages, typing, composing, profile,
-    messagesEndRef, sendMessage, regenerate,
+    messagesEndRef, sendMessage, regenerate, cancelReply,
     queueSize, pending, onTypingActivity,
   };
 }

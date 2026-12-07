@@ -19,6 +19,7 @@ export const aiConfigSchema = z.object({
   backupProvider: z.enum(VALID_PROVIDERS).optional(),
   backupModel: z.string().optional(),
   backupApiKey: z.string().optional(),
+  backupBaseUrl: z.string().optional(),
 });
 
 export const qqConfigSchema = z.object({
@@ -34,6 +35,13 @@ export const wechatConfigSchema = z.object({
 });
 
 // ---- Profile ----
+export const customStyleSchema = z.object({
+  emoticons: z.string().optional(),
+  verbal_tics: z.array(z.string()).optional(),
+  catchphrases: z.array(z.string()).optional(),
+  typing_quirks: z.string().optional(),
+});
+
 export const profileSchema = z.object({
   name: z.string().min(1),
   user_gender: z.enum(VALID_GENDERS),
@@ -51,9 +59,12 @@ export const profileSchema = z.object({
   quirks: z.array(z.string()).optional(),
   speaking_style: z.string().optional(),
   meme_style: z.string().optional(),
-  custom_style: z.string().optional(),
+  custom_style: customStyleSchema.optional(),
+  opinions: z.record(z.string(), z.string()).optional(),
   timezone: z.string().optional(),
   user_city: z.string().optional(),
+  user_timezone: z.string().optional(),
+  user_nickname: z.string().optional(),
   nickname: z.string().optional(),
   ai_provider: z.string().optional(),
   qq_enabled: z.boolean().optional(),

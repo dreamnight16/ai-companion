@@ -2,6 +2,8 @@ export interface ChatMessage {
   role: "user" | "partner";
   content: string;
   time: string;
+  streaming?: boolean;
+  error?: string;
 }
 
 export type UserGender = "male" | "female" | "other";

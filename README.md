@@ -1,8 +1,8 @@
-**Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
+﻿**Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
 # Yumema (梦间)
 
-[![Version](https://img.shields.io/badge/version-0.4.0-blue)]()
+[![Version](https://img.shields.io/badge/version-0.4.1-blue)]()
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)]()
 
 > A quiet desktop space for conversation, memory, and the routines you choose.
@@ -11,7 +11,7 @@ A desktop companion built around a configurable language model. Define a profile
 keep a local conversation history, and connect in-app, through QQ, or via WeChat.
 Install it, complete the setup, and start a conversation.
 
-**Current source version: v0.4.0** — desktop and mobile consume the public `companion-engine` package API.
+**Current source version: v0.4.1** — desktop and mobile consume the public `companion-engine` package API.
 
 ![Yumema desktop chat interface](docs/readme/chat.png)
 
@@ -39,7 +39,7 @@ Install it, complete the setup, and start a conversation.
 
 ## Version Status
 
-**v0.4.0** — Source version. Features are still iterating; feedback is welcome through the in-app survey. The package version does not imply that a store release exists.
+**v0.4.1** — Source version. Features are still iterating; feedback is welcome through the in-app survey. The package version does not imply that a store release exists.
 
 The memory-scoping API and streaming error types used here live in `companion-engine`. Builds must resolve an engine version that contains them; this repository does not vendor a second copy of the runtime.
 

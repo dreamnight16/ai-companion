@@ -7,6 +7,13 @@
 > Development follows `0.x`; the `v1.0.0-beta.*` tags are historical and no longer maintained.
 > `package.json` reflects the latest stable `0.x` tag.
 
+## [0.4.1] - 2026-12-07
+
+### Fixed
+
+- Desktop packaging now installs `@sixtdreamnight/companion-engine` 0.5.1 from its GitHub Release tarball. The npm 0.5.0 tarball pointed its runtime entry at `src/index.ts`, which Electron's Node runtime rejects with `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`; 0.4.0's packaged app could therefore open only an error dialog.
+- The rebuilt NSIS installer was launched and checked: the real window "梦间 / Yumema" renders the onboarding screen, with no main-process error dialog.
+
 ## [0.4.0] - 2026-12-07
 
 ### Changed — DNDL 2.0

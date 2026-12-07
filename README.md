@@ -13,6 +13,10 @@ Install it, complete the setup, and start a conversation.
 
 **Current source version: v0.3.0** — desktop and mobile consume the public `companion-engine` package API.
 
+![Yumema desktop chat interface](docs/readme/chat.png)
+
+*Desktop chat in a development build with a local mock provider; the reply shown is not from a real model.*
+
 ---
 
 ## Features

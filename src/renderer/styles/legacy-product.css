@@ -265,6 +265,7 @@
   font-weight: 500;
   line-height: 1;
   border: 1px solid transparent;
+  min-height: var(--dn-target-min);
   padding: 0 var(--ym-space-5);
   cursor: pointer;
   white-space: nowrap;
@@ -1208,6 +1209,8 @@
     border-right: 0;
     border-bottom: 1px solid var(--dn-divider);
   }
+
+.ym-settings__tab { flex: 0 0 auto; white-space: nowrap; }
 
 .ym-settings__tab[data-state="active"] { box-shadow: inset 0 -4px 0 var(--dn-text-on-color); }
 

@@ -15,7 +15,7 @@ Install it, complete the setup, and start a conversation.
 
 ![Yumema desktop chat interface](docs/readme/chat.png)
 
-*Desktop chat at 1440×900 in a development build with a local mock provider; the reply shown is not from a real model. The layout follows DNDL 2.0: an 84 px rail, a persona dossier, and a numbered message ledger.*
+*Desktop chat at 1440×900 in a development build with local mock conversation data; the reply shown is not from a real model. The layout follows DNDL 2.0: an 84 px rail, a persona dossier, and a numbered message ledger.*
 
 ---
 

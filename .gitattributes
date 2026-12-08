@@ -1,0 +1,2 @@
+# Vendored DNDL fixed layer must stay byte-for-byte identical to upstream.
+src/renderer/vendor/dndl3/** -text

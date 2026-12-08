@@ -158,7 +158,7 @@ Long-term memory is written under `data/memory/<scope>/`. The desktop app uses t
 
 ## Interface Design
 
-The desktop UI uses DNDL 2.0. `src/renderer/vendor/dndl/` carries the CSS, JS, `tokens.json`, fonts, and license copied from `dreamnight-design` at 72b8eb4. `src/renderer/styles/compat.css` maps the older `--dn-*` names to DNDL tokens, and `src/renderer/styles/ym-dndl2.css` owns the product layout. Token values are not edited in the vendor copy.
+The desktop UI uses DNDL 2.0.1. `src/renderer/vendor/dndl/` carries the CSS, JS, `tokens.json`, fonts, and license copied from `dreamnight-design` at e5327c9. `src/renderer/styles/compat.css` maps the older `--dn-*` names to DNDL tokens, and `src/renderer/styles/ym-dndl2.css` owns the product layout. Token values are not edited in the vendor copy; focus outlines use the built-in `--sys-focus-ring` role (acid on the dream palette).
 
 Objects drive the layout: `Profile` fills the persona dossier, `Message` becomes a ledger row with a sequence number and byline, `MemoryFact` appears under memory, and `ChannelState` sets the QQ/WeChat status dots. `docs/object-model.md` lists properties, relations, actions, and component boundaries. The desktop window opens at 1440×900. Blur and gradient fills are disabled in the product layer; shadows are solid offsets.
 

@@ -1,4 +1,4 @@
-/* DNDL 2.0.0 shared behaviour: camera, reveal, toast, copy, small utilities. */
+/* DNDL 2.0.1 shared behaviour: camera, reveal, toast, copy, small utilities. */
 const DNDL = (() => {
   let toastEl = null;
   let toastTimer = 0;

@@ -156,7 +156,7 @@ ai-companion/
 
 ## 界面设计
 
-桌面 UI 使用 DNDL 2.0。`src/renderer/vendor/dndl/` 存放从 `dreamnight-design` 72b8eb4 复制的 CSS、JS、`tokens.json`、字体和许可证。`src/renderer/styles/compat.css` 把旧的 `--dn-*` 名称映射到 DNDL token，`src/renderer/styles/ym-dndl2.css` 负责产品布局。不改动 vendor 副本里的 token 值。
+桌面 UI 使用 DNDL 2.0.1。`src/renderer/vendor/dndl/` 存放从 `dreamnight-design` e5327c9 复制的 CSS、JS、`tokens.json`、字体和许可证。`src/renderer/styles/compat.css` 把旧的 `--dn-*` 名称映射到 DNDL token，`src/renderer/styles/ym-dndl2.css` 负责产品布局。不改动 vendor 副本里的 token 值；焦点轮廓使用内置的 `--sys-focus-ring` 角色（dream 配色下为 acid）。
 
 布局由对象驱动：`Profile` 填角色档案，`Message` 渲染为带序号和署名的台账行，`MemoryFact` 显示在记忆区，`ChannelState` 决定 QQ/微信状态点。`docs/object-model.md` 列出属性、关系、动作和组件边界。桌面窗口默认 1440×900。产品层关闭模糊和渐变填充，阴影为实体偏移。
 

@@ -156,7 +156,7 @@ ai-companion/
 
 ## インターフェースデザイン
 
-デスクトップ UI は DNDL 2.0 を使います。`src/renderer/vendor/dndl/` に `dreamnight-design` 72b8eb4 から複製した CSS、JS、`tokens.json`、フォント、ライセンスを置いています。`src/renderer/styles/compat.css` が旧 `--dn-*` 名を DNDL トークンへ対応付け、`src/renderer/styles/ym-dndl2.css` がプロダクトのレイアウトを持ちます。vendor 側のトークン値は編集しません。
+デスクトップ UI は DNDL 2.0.1 を使います。`src/renderer/vendor/dndl/` に `dreamnight-design` e5327c9 から複製した CSS、JS、`tokens.json`、フォント、ライセンスを置いています。`src/renderer/styles/compat.css` が旧 `--dn-*` 名を DNDL トークンへ対応付け、`src/renderer/styles/ym-dndl2.css` がプロダクトのレイアウトを持ちます。vendor 側のトークン値は編集しません。フォーカス輪郭は組み込みの `--sys-focus-ring` ロール（dream パレットでは acid）を使います。
 
 レイアウトはオブジェクトで決まります。`Profile` はペルソナ dossier、`Message` は連番と署名を持つ台帳行、`MemoryFact` は記憶欄、`ChannelState` は QQ／WeChat の状態ドットになります。`docs/object-model.md` にプロパティ、関係、アクション、コンポーネント境界をまとめています。デスクトップウィンドウは 1440×900 で開きます。プロダクト層ではブラーとグラデーションを無効にし、影はソリッドなオフセットにしています。
 

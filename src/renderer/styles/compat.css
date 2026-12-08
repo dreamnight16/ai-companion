@@ -1,7 +1,8 @@
 /* Product compatibility layer for DNDL 2.0.
    Existing ym-* components still consume the v1 --dn-* names. Every value here
    resolves to a 2.0 sys/ref token or a structural alias; no brand colour is
-   redefined in this file. */
+   redefined in this file. Focus outlines use the focus-ring role, not the
+   skip-link background. */
 :root {
   color-scheme: dark;
   --dn-teal: var(--sys-primary);
@@ -22,7 +23,7 @@
   --dn-text-secondary: var(--sys-muted);
   --dn-text-on-color: var(--ref-night);
   --dn-text-on-ink: var(--sys-bg);
-  --dn-focus: var(--sys-focus);
+  --dn-focus: var(--sys-focus-ring);
   --dn-control-border: var(--sys-line-strong);
 
   --dn-font: var(--type-body);

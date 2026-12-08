@@ -1,12 +1,12 @@
 import type { ReactNode, CSSProperties } from "react";
 
 /**
- * 面板 —— DNDL 2.0 只用实色表面。
+ * 面板 —— DNDL 3.0 只用实色表面。
  *
  * variant="surface"（默认）：页面内区块。
  * variant="solid"：表单/列表内的紧凑区块。
  *
- * 2.0 禁玻璃和模糊，所以不提供 acrylic/glass 变体。
+ * 3.0 禁玻璃和模糊，所以不提供 acrylic/glass 变体。
  */
 type Variant = "surface" | "solid";
 

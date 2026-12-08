@@ -38,7 +38,7 @@ body::after {
 
 .ym-mono {
   font-family: var(--type-mono);
-  font-size: 9px;
+  font-size: var(--text-label);
   letter-spacing: .14em;
   line-height: 1.4;
   text-transform: uppercase;
@@ -113,7 +113,7 @@ body::after {
   background: transparent;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .06em;
   cursor: pointer;
   transition: background var(--motion-fast), color var(--motion-fast), translate var(--motion-press), border-color var(--motion-fast);
@@ -142,7 +142,7 @@ body::after {
 .ym-rch {
   min-height: 44px;
   gap: 4px;
-  font-size: 8px;
+  font-size: var(--text-meta);
 }
 
 .ym-rch__dot {
@@ -242,7 +242,7 @@ body::after {
   border-radius: 999px 999px 999px 4px;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -383,7 +383,7 @@ body::after {
   margin: 0;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 9px;
+  font-size: var(--text-label);
   letter-spacing: .12em;
   line-height: 1.6;
   text-transform: uppercase;
@@ -438,7 +438,7 @@ body::after {
 .ym-facts dt {
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -503,7 +503,7 @@ body::after {
 
 .ym-model .ym-mono {
   color: var(--sys-muted);
-  font-size: 8px;
+  font-size: var(--text-meta);
 }
 
 .ym-model__name {
@@ -547,7 +547,7 @@ body::after {
   gap: 4px;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .12em;
   text-transform: uppercase;
   text-align: right;
@@ -599,7 +599,7 @@ body::after {
   margin-top: 22px;
   color: var(--sys-primary);
   font-family: var(--type-mono);
-  font-size: 9px;
+  font-size: var(--text-label);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -638,7 +638,7 @@ body::after {
 .ym-empty__foot {
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -710,7 +710,7 @@ body::after {
   padding-top: 9px;
   color: var(--sys-line-strong);
   font-family: var(--type-mono);
-  font-size: 9px;
+  font-size: var(--text-label);
   letter-spacing: .08em;
   user-select: none;
 }
@@ -782,7 +782,7 @@ body::after {
   min-height: 16px;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -925,7 +925,7 @@ body::after {
   margin-bottom: 8px;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -1011,7 +1011,7 @@ body::after {
   margin-top: 9px;
   color: var(--sys-muted);
   font-family: var(--type-mono);
-  font-size: 8px;
+  font-size: var(--text-meta);
   letter-spacing: .1em;
   text-transform: uppercase;
 }

@@ -1,11 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /**
- * 按钮 —— DNDL 直角几何 + 品牌实色色块。
- *
- * 主操作是实色 Teal 色块，文字使用 --dn-text-on-color；
- * 次要操作使用 Surface + 可辨识边界；危险操作使用 Crimson 实色。
- * 不再经由 Radix Themes 取色，避免品牌色与组件库色板不一致。
+ * 按钮 —— 直接映射 DNDL 3.0 的 .d3-btn 组件，不在此处重写颜色或高度。
+ * 变体与尺寸只做语义别名，具体外观由固定层 dndl.css 决定。
  */
 type Variant =
   | "default" | "primary" | "solid"
@@ -16,23 +13,23 @@ type Variant =
 type Size = "default" | "sm" | "lg" | "icon";
 
 const VARIANT_CLASS: Record<string, string> = {
-  default: "ym-btn ym-btn--primary",
-  primary: "ym-btn ym-btn--primary",
-  solid: "ym-btn ym-btn--primary",
-  secondary: "ym-btn ym-btn--secondary",
-  soft: "ym-btn ym-btn--soft",
-  outline: "ym-btn ym-btn--outline",
-  ghost: "ym-btn ym-btn--ghost",
-  link: "ym-btn ym-btn--link",
-  destructive: "ym-btn ym-btn--danger",
-  danger: "ym-btn ym-btn--danger",
+  default: "d3-btn d3-btn--primary",
+  primary: "d3-btn d3-btn--primary",
+  solid: "d3-btn d3-btn--primary",
+  secondary: "d3-btn",
+  soft: "d3-btn d3-btn--ghost",
+  outline: "d3-btn d3-btn--outline",
+  ghost: "d3-btn d3-btn--ghost",
+  link: "d3-btn d3-btn--ghost",
+  destructive: "d3-btn d3-btn--danger",
+  danger: "d3-btn d3-btn--danger",
 };
 
 const SIZE_CLASS: Record<string, string> = {
-  sm: "ym-btn--sm",
-  default: "ym-btn--md",
-  lg: "ym-btn--lg",
-  icon: "ym-btn--icon",
+  sm: "d3-btn--sm",
+  default: "",
+  lg: "d3-btn--lg",
+  icon: "d3-btn--icon",
 };
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> {
@@ -58,8 +55,7 @@ const Button = ({
 }: ButtonProps) => {
   const classes = [
     VARIANT_CLASS[variant] ?? VARIANT_CLASS.primary,
-    SIZE_CLASS[iconOnly ? "icon" : size] ?? SIZE_CLASS.default,
-    "ym-focus",
+    SIZE_CLASS[iconOnly ? "icon" : size] ?? "",
     className,
   ].filter(Boolean).join(" ");
 

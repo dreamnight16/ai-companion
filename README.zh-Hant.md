@@ -1,4 +1,4 @@
-﻿**語言 / Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
+**語言 / Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
 # 夢間 / Yumema
 
@@ -11,9 +11,13 @@
 
 夢間 (Yumema) 是一個以可設定語言模型為基礎的桌面伴侶應用。你可以設定資料、說話方式和記憶，透過 QQ、微信或應用程式內聊天。完成精靈後即可開始使用。
 
-![夢間桌面會話介面](docs/readme/chat.png)
+![夢間桌面會話介面（DNDL 3.0 paper 主題）](docs/readme/chat.png)
 
-*桌面會話介面，1440×900，開發建置，使用本機 mock 會話資料；圖中回覆不是真實模型輸出。佈局遵循 DNDL 2.0：84 px 軌道、角色檔案和帶編號的會話台帳。*
+*DNDL 3.0 paper 主題，1440×900，截取自目前渲染層建置。資料與會話來自本機 mock IPC 資料，圖中回覆是測試替身，不是真實模型輸出。*
+
+![夢間桌面會話介面（DNDL 3.0 terminal 主題）](docs/readme/chat-terminal.png)
+
+*同一外殼的 terminal 主題；主題切換位於頂欄。*
 
 ---
 
@@ -21,7 +25,7 @@
 
 - **桌面應用** — macOS / Windows / Linux，可安裝建置，支援自動更新
 - **引導式設定** — 在同一個精靈中完成資料、模型與渠道設定
-- **DNDL 2.0 介面** — 角色檔案、帶編號的訊息台帳，以及共享設計語言裡的珊瑚／淡紫實體表面
+- **DNDL 3.0 介面** — Precision Paper 外殼：56 px 軌道、角色檔案、帶編號的訊息台帳，以及共享設計語言的四種字型角色
 - **直接聊天** — 應用程式內聊天，逐 token 串流顯示，可隨時停止
 - **失敗可見** — 供應商錯誤與被攔截的回覆會留在對話中，不會悄悄結束本輪
 - **QQ 機器人** — 接入 QQ 群聊/私聊，掃碼登入
@@ -101,7 +105,7 @@ npm run setup
 | 建置工具 | electron-vite 5 |
 | 前端 | React 19 + TypeScript + Tailwind CSS 4 |
 | UI 元件 | shadcn/ui + Radix UI + lucide-react |
-| 設計語言 | DNDL 2.0（隨儲存庫分發的 CSS、JS 與 token） |
+| 設計語言 | DNDL 3.0（隨儲存庫分發的 CSS、JS 與字型） |
 | 執行環境 | companion-engine（公開套件 API） |
 | AI 傳輸 | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQ 適配器 | NapCatQQ (OneBot v11) |
@@ -129,8 +133,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # 應用、設定、頭像與資料通道
 │   │   └── handlers/        # chat 與 setup 通道
 │   └── renderer/            # React 渲染程序（pages / components / hooks）
-│       ├── styles/          # 建立在 DNDL 2.0 之上的產品佈局
-│       └── vendor/dndl/     # DNDL 2.0 的 CSS、JS、token 與字型
+│       ├── styles/          # 消費 --d3-* token 的產品佈局
+│       └── vendor/dndl3/    # DNDL 3.0 的 CSS、JS 與字型
 ├── mobile/                  # React Native 用戶端
 │   ├── App.tsx
 │   └── src/                 # adapters / hooks / screens / lib
@@ -156,9 +160,9 @@ ai-companion/
 
 ## 介面設計
 
-桌面 UI 使用 DNDL 2.0.1。`src/renderer/vendor/dndl/` 存放從 `dreamnight-design` e5327c9 複製的 CSS、JS、`tokens.json`、字型和授權。`src/renderer/styles/compat.css` 把舊的 `--dn-*` 名稱映射到 DNDL token，`src/renderer/styles/ym-dndl2.css` 負責產品佈局。不改動 vendor 副本裡的 token 值；焦點輪廓使用內建的 `--sys-focus-ring` 角色（dream 配色下為 acid）。
+桌面 UI 使用 DNDL 3.0（Precision Paper）。`src/renderer/vendor/dndl3/` 存放從 `dreamnight-design` 原樣複製的 `tokens.css`、`dndl.css`、`js/dndl.js` 與共享字型，雜湊記錄在 `docs/DNDL-DECISIONS.md`。產品樣式在 `src/renderer/styles/product.css`，只消費 `var(--d3-*)`；2.0 的 `compat.css`、`ym-dndl2.css` 與 vendor 副本已刪除。固定層數值不改動；焦點輪廓使用 `--d3-focus`。
 
-佈局由物件驅動：`Profile` 填角色檔案，`Message` 渲染為帶序號和署名的台帳列，`MemoryFact` 顯示在記憶區，`ChannelState` 決定 QQ／微信狀態點。`docs/object-model.md` 列出屬性、關係、動作和元件邊界。桌面視窗預設 1440×900。產品層關閉模糊和漸層填色，陰影為實體偏移。
+佈局由物件驅動：`Profile` 填角色檔案，`Message` 渲染為帶序號和署名的台帳列，`MemoryFact` 顯示在記憶區，`ChannelState` 驅動 QQ／微信狀態文案。`docs/object-model.md` 列出屬性、關係、動作和元件邊界。桌面視窗預設 1440×900。預設直角，間距取 4 的倍數，控制項高 28/32/40/48，陰影只解釋層級。
 
 ---
 

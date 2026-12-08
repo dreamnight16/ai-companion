@@ -10,7 +10,7 @@ function formatTime(iso: string): string {
 
 /**
  * 会话台账的一条记录：序号、说话人、时间、内容。
- * 用户消息右对齐并以二级色实色块标记；伴侣消息左对齐，保持纸面阅读感。
+ * 用户消息靠右并以实色表面区分；伴侣消息保持纸面阅读感。
  */
 const MessageBubble = memo(function MessageBubble({
   message, seq, showAvatar, partnerName, partnerAvatar, userName, canRegenerate, onRegenerate,
@@ -93,54 +93,54 @@ const MessageBubble = memo(function MessageBubble({
   return (
     <>
       <div
-        className={`ym-msg ${isPartner ? "ym-msg--partner" : "ym-msg--user"}`}
+        className={`ym-line ${isPartner ? "ym-line--partner" : "ym-line--user"}`}
         data-streaming={message.streaming ? "true" : undefined}
         onContextMenu={handleContextMenu}
       >
-        <span className="ym-msg__seq" aria-hidden="true">{String(seq).padStart(2, "0")}</span>
+        <span className="ym-line__seq d3-mono" aria-hidden="true">{String(seq).padStart(2, "0")}</span>
 
-        <div className="ym-msg__avatar" aria-hidden="true">
+        <div className="ym-line__avatar" aria-hidden="true">
           {showAvatar && (isPartner
             ? (partnerAvatar
               ? <img src={partnerAvatar} alt="" />
-              : <Heart size={16} fill="currentColor" />)
+              : <Heart size={15} fill="currentColor" />)
             : (userName
-              ? <span className="ym-msg__initial">你</span>
-              : <Smile size={16} />))}
+              ? <span className="ym-line__initial">你</span>
+              : <Smile size={15} />))}
         </div>
 
-        <div className="ym-msg__col">
-          <div className="ym-msg__byline">
+        <div className="ym-line__col">
+          <div className="ym-line__byline">
             <b>{isPartner ? partnerName : userName || "你"}</b>
-            <time dateTime={message.time}>{formatTime(message.time)}</time>
-            {message.streaming && <span>生成中</span>}
+            <time dateTime={message.time} className="d3-mono">{formatTime(message.time)}</time>
+            {message.streaming && <span className="d3-mono">生成中</span>}
           </div>
 
-          {message.content && <p className="ym-msg__bubble">{message.content}</p>}
+          {message.content && <p className="ym-line__body">{message.content}</p>}
           {message.error && (
-            <p className="ym-msg__error" role="status">{message.error}</p>
+            <p className="d3-field__error" role="status">{message.error}</p>
           )}
 
           {isPartner && canRegenerate && (
-            <div className="ym-msg__meta">
-              <div className="ym-msg__actions">
+            <div className="ym-line__meta">
+              <div className="ym-line__actions">
                 {!feedbackSent && (
                   <>
-                    <button type="button" className="ym-icon-btn ym-icon-btn--sm ym-focus"
+                    <button type="button" className="d3-btn d3-btn--ghost d3-btn--xs d3-btn--icon"
                       onClick={() => submitFeedback("thumbs_up")} aria-label="这条回复很好" title="这条回复很好">
-                      <ThumbsUp size={15} aria-hidden="true" />
+                      <ThumbsUp size={13} aria-hidden="true" />
                     </button>
-                    <button type="button" className="ym-icon-btn ym-icon-btn--sm ym-focus"
+                    <button type="button" className="d3-btn d3-btn--ghost d3-btn--xs d3-btn--icon"
                       onClick={() => submitFeedback("thumbs_down")} aria-label="这条回复需要改进" title="这条回复需要改进">
-                      <ThumbsDown size={15} aria-hidden="true" />
+                      <ThumbsDown size={13} aria-hidden="true" />
                     </button>
                   </>
                 )}
-                {feedbackSent && !showCorrection && <span className="ym-mono">已记录反馈</span>}
+                {feedbackSent && !showCorrection && <span className="d3-mono">已记录反馈</span>}
                 <button
                   ref={moreRef}
                   type="button"
-                  className="ym-icon-btn ym-icon-btn--sm ym-focus"
+                  className="d3-btn d3-btn--ghost d3-btn--xs d3-btn--icon"
                   aria-haspopup="menu"
                   aria-expanded={menuPos !== null}
                   onClick={(e) => {
@@ -150,7 +150,7 @@ const MessageBubble = memo(function MessageBubble({
                   aria-label="更多操作"
                   title="更多操作"
                 >
-                  <MoreHorizontal size={15} aria-hidden="true" />
+                  <MoreHorizontal size={13} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -158,17 +158,17 @@ const MessageBubble = memo(function MessageBubble({
 
           {showCorrection && (
             <div className="ym-correction">
-              <label className="ym-kicker" htmlFor={`ym-correction-${message.time}`}>希望 TA 怎么说</label>
+              <label className="d3-label" htmlFor={`ym-correction-${message.time}`}>希望 TA 怎么说</label>
               <div className="ym-correction__row">
                 <input
                   id={`ym-correction-${message.time}`}
                   value={correctionText}
                   onChange={(e) => setCorrectionText(e.target.value)}
                   placeholder="写下你更希望的说法"
-                  className="ym-field ym-focus"
+                  className="d3-input d3-input--sm"
                   onKeyDown={(e) => { if (e.key === "Enter") submitCorrection(); }}
                 />
-                <button type="button" onClick={submitCorrection} className="ym-btn ym-btn--primary ym-btn--sm ym-focus">
+                <button type="button" onClick={submitCorrection} className="d3-btn d3-btn--primary d3-btn--sm">
                   发送
                 </button>
               </div>
@@ -184,16 +184,16 @@ const MessageBubble = memo(function MessageBubble({
             ref={menuRef}
             role="menu"
             aria-label="消息操作"
-            className="ym-menu"
+            className="d3-menu ym-menu"
             style={{ left: menuPos.x, top: menuPos.y }}
           >
-            <button type="button" role="menuitem" className="ym-menu__item ym-focus" onClick={handleRegenerate}>
+            <button type="button" role="menuitem" className="d3-menu__item" onClick={handleRegenerate}>
               重新生成
             </button>
-            <button type="button" role="menuitem" className="ym-menu__item ym-focus" onClick={() => exportChat("txt")}>
+            <button type="button" role="menuitem" className="d3-menu__item" onClick={() => exportChat("txt")}>
               导出 TXT
             </button>
-            <button type="button" role="menuitem" className="ym-menu__item ym-focus" onClick={() => exportChat("md")}>
+            <button type="button" role="menuitem" className="d3-menu__item" onClick={() => exportChat("md")}>
               导出 Markdown
             </button>
           </div>

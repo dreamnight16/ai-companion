@@ -1,4 +1,4 @@
-﻿**言語 / Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
+**言語 / Language:** [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md) | [日本語](README.ja.md)
 
 # 夢間 / Yumema
 
@@ -11,9 +11,13 @@
 
 夢間（Yumema）は設定可能な言語モデルを使うデスクトップコンパニオンです。プロフィール、話し方、記憶を設定し、QQ、WeChat、またはアプリ内で会話できます。ウィザードを完了すれば使い始められます。
 
-![夢間デスクトップ会話画面](docs/readme/chat.png)
+![夢間デスクトップ会話画面（DNDL 3.0 paper テーマ）](docs/readme/chat.png)
 
-*デスクトップの会話画面（1440×900、開発ビルド、ローカル mock の会話データ）。図の返信は実モデルの出力ではありません。レイアウトは DNDL 2.0 に従い、84 px レール、ペルソナ dossier、番号付きの会話台帳で構成しています。*
+*DNDL 3.0 paper テーマ、1440×900。現在のレンダラービルドから撮影。プロフィールと会話はローカル mock IPC データで、返信はフィクスチャであり実モデルの出力ではありません。*
+
+![夢間デスクトップ会話画面（DNDL 3.0 terminal テーマ）](docs/readme/chat-terminal.png)
+
+*同じシェルの terminal テーマ。テーマ切り替えはトップバーにあります。*
 
 ---
 
@@ -21,7 +25,7 @@
 
 - **デスクトップアプリ** — macOS / Windows / Linux、インストール可能なビルド、自動更新対応
 - **ガイド付きセットアップ** — プロフィール、モデル、接続先を1つのウィザードで設定
-- **DNDL 2.0 インターフェース** — ペルソナ dossier、番号付きメッセージ台帳、共有デザイン言語のコーラル／ライラックのソリッド面
+- **DNDL 3.0 インターフェース** — Precision Paper シェル：56 px レール、ペルソナ dossier、番号付きメッセージ台帳、共有デザイン言語の 4 つの書体ロール
 - **直接チャット** — アプリ内チャット、トークン単位のストリーミング表示、いつでも停止可能
 - **失敗が見える** — プロバイダーエラーやブロックされた返信は会話に残り、黙って終了しない
 - **QQボット** — QQグループ/個人チャット対応、QRコードでログイン
@@ -101,7 +105,7 @@ npm run setup
 | ビルドツール | electron-vite 5 |
 | フロントエンド | React 19 + TypeScript + Tailwind CSS 4 |
 | UIコンポーネント | shadcn/ui + Radix UI + lucide-react |
-| デザイン言語 | DNDL 2.0（CSS・JS・トークンを同梱） |
+| デザイン言語 | DNDL 3.0（CSS・JS・フォントを同梱） |
 | ランタイム | companion-engine（公開パッケージ API） |
 | AIトランスポート | Vercel AI SDK (Claude / GPT / DeepSeek) |
 | QQアダプター | NapCatQQ (OneBot v11) |
@@ -129,8 +133,8 @@ ai-companion/
 │   │   ├── ipc-handlers.ts  # アプリ、設定、アバター、データのハンドラー
 │   │   └── handlers/        # chat と setup のハンドラー
 │   └── renderer/            # React レンダラー（pages / components / hooks）
-│       ├── styles/          # DNDL 2.0 の上に組んだプロダクトレイアウト
-│       └── vendor/dndl/     # DNDL 2.0 の CSS、JS、トークン、フォント
+│       ├── styles/          # --d3-* トークンを消費するプロダクトレイアウト
+│       └── vendor/dndl3/    # DNDL 3.0 の CSS、JS、フォント
 ├── mobile/                  # React Native クライアント
 │   ├── App.tsx
 │   └── src/                 # adapters / hooks / screens / lib
@@ -156,9 +160,9 @@ ai-companion/
 
 ## インターフェースデザイン
 
-デスクトップ UI は DNDL 2.0.1 を使います。`src/renderer/vendor/dndl/` に `dreamnight-design` e5327c9 から複製した CSS、JS、`tokens.json`、フォント、ライセンスを置いています。`src/renderer/styles/compat.css` が旧 `--dn-*` 名を DNDL トークンへ対応付け、`src/renderer/styles/ym-dndl2.css` がプロダクトのレイアウトを持ちます。vendor 側のトークン値は編集しません。フォーカス輪郭は組み込みの `--sys-focus-ring` ロール（dream パレットでは acid）を使います。
+デスクトップ UI は DNDL 3.0（Precision Paper）を使います。`src/renderer/vendor/dndl3/` に `dreamnight-design` からそのまま複製した `tokens.css`、`dndl.css`、`js/dndl.js`、共有フォントを置いています。ハッシュは `docs/DNDL-DECISIONS.md` に記録しています。プロダクトスタイルは `src/renderer/styles/product.css` にあり、`var(--d3-*)` のみを消費します。2.0 の `compat.css`、`ym-dndl2.css`、vendor コピーは削除しました。固定層の値は編集しません。フォーカス輪郭は `--d3-focus` を使います。
 
-レイアウトはオブジェクトで決まります。`Profile` はペルソナ dossier、`Message` は連番と署名を持つ台帳行、`MemoryFact` は記憶欄、`ChannelState` は QQ／WeChat の状態ドットになります。`docs/object-model.md` にプロパティ、関係、アクション、コンポーネント境界をまとめています。デスクトップウィンドウは 1440×900 で開きます。プロダクト層ではブラーとグラデーションを無効にし、影はソリッドなオフセットにしています。
+レイアウトはオブジェクトで決まります。`Profile` はペルソナ dossier、`Message` は連番と署名を持つ台帳行、`MemoryFact` は記憶欄、`ChannelState` は QQ／WeChat の状態ラベルを駆動します。`docs/object-model.md` にプロパティ、関係、アクション、コンポーネント境界をまとめています。デスクトップウィンドウは 1440×900 で開きます。角は直角、余白は 4 の倍数、コントロール高は 28/32/40/48、影は階層の説明にのみ使います。
 
 ---
 

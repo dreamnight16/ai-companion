@@ -1,67 +1,44 @@
-/* ============================================================================
-   梦间 / Yumema — 样式入口与 DNDL 接入点
-   ---------------------------------------------------------------------------
-   1. DNDL 品牌层：vendor/dndl 下的文件按确定版本引入，逐字节不改。
-      2.0 只有 css/dndl.css 一份核心样式；compat.css 由产品维护，负责旧 --dn-* 语义到 2.0 token 的映射。
-   2. 框架层：Radix Themes 基础样式 + Tailwind v4。
-   3. 产品层：语义映射与 .ym-* 组合类。产品自定义 Token 只表达产品语义，
-      不复制品牌色值；所有品牌色统一取自 DNDL Token。
-   ========================================================================== */
+/* 梦间 / Yumema — 样式入口（DNDL 3.0）
+   1. 固定层：vendor/dndl3 三文件与字体逐字节复制，不改。
+   2. 框架层：Radix Themes 基础组件 + Tailwind v4。
+   3. 产品层：product.css 只消费 var(--d3-*)。 */
 
-@import "../vendor/dndl/css/dndl.css";
-@import "./compat.css";
-@import "./legacy-product.css";
-
-@import "@radix-ui/themes/styles.css";
 @import "tailwindcss";
-@import "./ym-dndl2.css";
+@import "@radix-ui/themes/styles.css";
+@import "../vendor/dndl3/tokens.css";
+@import "../vendor/dndl3/dndl.css";
+@import "./product.css";
 
-/* ============================================================================
-   Tailwind v4 Theme Registration
-   — 语义工具类（bg-background / text-muted-foreground / border-border）落到 2.0 token。
-   ========================================================================== */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius: var(--radius);
+  --color-canvas: var(--d3-canvas);
+  --color-surface: var(--d3-surface);
+  --color-surface-raised: var(--d3-surface-raised);
+  --color-surface-sunken: var(--d3-surface-sunken);
+  --color-ink: var(--d3-ink);
+  --color-ink-2: var(--d3-ink-2);
+  --color-ink-3: var(--d3-ink-3);
+  --color-line: var(--d3-line);
+  --color-line-strong: var(--d3-line-strong);
+  --color-line-soft: var(--d3-line-soft);
+  --color-signal: var(--d3-signal);
+  --color-success: var(--d3-success);
+  --color-warning: var(--d3-warning);
+  --color-danger: var(--d3-danger);
+  --radius-none: 0;
+  --font-display: var(--d3-font-display);
+  --font-sans: var(--d3-font-sans);
+  --font-mono: var(--d3-font-mono);
 }
 
-:root {
-  --background: var(--sys-bg);
-  --foreground: var(--sys-ink);
-  --card: var(--sys-surface);
-  --card-foreground: var(--sys-ink);
-  --popover: var(--sys-surface);
-  --popover-foreground: var(--sys-ink);
-  --primary: var(--sys-primary);
-  --primary-foreground: var(--sys-on-primary);
-  --secondary: var(--ym-tint);
-  --secondary-foreground: var(--sys-ink);
-  --muted: var(--ym-tint);
-  --muted-foreground: var(--sys-muted);
-  --accent: var(--ym-teal-tint);
-  --accent-foreground: var(--sys-ink);
-  --destructive: var(--sys-danger);
-  --destructive-foreground: var(--ref-night);
-  --border: var(--sys-line);
-  --input: var(--sys-line-strong);
-  --ring: var(--sys-focus);
-  --radius: var(--shape-2);
+:root { color-scheme: light; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--d3-canvas);
+  color: var(--d3-ink);
+  font-family: var(--d3-font-sans);
+  font-size: var(--d3-fs-base);
+  line-height: var(--d3-lh-body);
 }
+::selection { background: var(--d3-selection); }
+:focus-visible { outline: 2px solid var(--d3-focus); outline-offset: 2px; }

@@ -26,7 +26,7 @@ export default function RelationshipModeStep({
 
       <CardSelect options={options} value={data.relationshipMode} onChange={(v) => update({ relationshipMode: v })} />
 
-      <section className="ym-panel ym-form" style={{ padding: "var(--ym-space-4)" }}>
+      <section className="ym-panel ym-form" style={{ padding: "var(--d3-space-4)" }}>
         <button
           type="button"
           className="ym-disclosure ym-focus"
@@ -41,7 +41,7 @@ export default function RelationshipModeStep({
         </button>
 
         {showRisk && (
-          <div className="ym-form" style={{ paddingTop: "var(--ym-space-3)" }}>
+          <div className="ym-form" style={{ paddingTop: "var(--d3-space-3)" }}>
             <p className="ym-note"><strong>先说清楚：</strong>模型生成的内容只代表这次对话，不代表作者立场；软件用于学习和娱乐。</p>
             <p className="ym-note"><strong>账号安全：</strong>QQ 接入使用第三方协议，存在被封号风险，强烈建议使用小号。</p>
             <p className="ym-note"><strong>费用：</strong>模型服务可能按量收费，聊得多就会多花一些。</p>

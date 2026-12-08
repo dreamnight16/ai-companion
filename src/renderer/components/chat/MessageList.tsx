@@ -59,17 +59,18 @@ const MessageList = memo(function MessageList({
   if (messages.length === 0) {
     return (
       <div className="ym-empty">
-        <span className="ym-empty__orbit d-orbit" aria-hidden="true" />
-        <span className="ym-empty__index" aria-hidden="true">01</span>
-        <span className="ym-empty__kicker">NO CONVERSATION / 会话</span>
+        <span className="d3-kicker d3-kicker--plain">NO CONVERSATION / 会话</span>
         <h2 className="ym-empty__title">还没有对话</h2>
-        <span className="ym-empty__rule" aria-hidden="true" />
+        <div className="ym-empty__rule" aria-hidden="true" />
         <p className="ym-empty__text">
           发送第一条消息，TA 会按你设置的资料、说话方式和记忆回复。
           长期记忆按角色隔离保存在本机，可以在设置中逐条查看和修改。
         </p>
-        <span className="ym-empty__foot">YUMEMA / LOCAL LEDGER / 001</span>
-        <span className="ym-empty__kana" aria-hidden="true">ゆめま</span>
+        <dl className="ym-empty__facts">
+          <div><dt className="d3-mono">STORAGE</dt><dd>本机</dd></div>
+          <div><dt className="d3-mono">SCOPE</dt><dd>当前角色</dd></div>
+          <div><dt className="d3-mono">LEDGER</dt><dd>001</dd></div>
+        </dl>
       </div>
     );
   }
@@ -80,7 +81,7 @@ const MessageList = memo(function MessageList({
         <section key={gi} className="ym-daygroup">
           {group.label && (
             <h2 className="ym-daygroup__label">
-              <span className="ym-mono">{group.label}</span>
+              <span className="d3-mono">{group.label}</span>
             </h2>
           )}
           {group.messages.map(({ msg, idx }, mi) => (
@@ -100,24 +101,19 @@ const MessageList = memo(function MessageList({
       ))}
 
       {(typing || composing) && !messages.some((m) => m.streaming) && (
-        <div className="ym-msg ym-msg--partner ym-msg--typing">
-          <span className="ym-msg__seq" aria-hidden="true">··</span>
-          <div className="ym-msg__avatar" aria-hidden="true">
+        <div className="ym-line ym-line--partner ym-line--typing">
+          <span className="ym-line__seq d3-mono" aria-hidden="true">··</span>
+          <div className="ym-line__avatar" aria-hidden="true">
             {partnerAvatar
               ? <img src={partnerAvatar} alt="" />
-              : <Heart size={16} fill="currentColor" />}
+              : <Heart size={15} fill="currentColor" />}
           </div>
-          <div className="ym-msg__col">
-            <div className="ym-msg__byline">
+          <div className="ym-line__col">
+            <div className="ym-line__byline">
               <b>{partnerName}</b>
-              <span>NOW</span>
+              <span className="d3-mono">NOW</span>
             </div>
-            <p className="ym-typing" role="status">
-              <span>正在组织回复</span>
-              <span className="bounce-dot" aria-hidden="true" />
-              <span className="bounce-dot" aria-hidden="true" />
-              <span className="bounce-dot" aria-hidden="true" />
-            </p>
+            <p className="d3-status d3-status--live" role="status">正在组织回复</p>
           </div>
         </div>
       )}

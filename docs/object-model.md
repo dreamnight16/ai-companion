@@ -1,6 +1,6 @@
 # Yumema 对象模型
 
-DNDL 2.0.1 的界面顺序是信息对象 → 属性 → 关系 → 动作 → 空间。这里记录 Yumema 桌面端当前实现的对象边界：组件只消费对象，不自行拼装业务状态；颜色、形状、字体与运动来自 `--sys-*` / `--shape-*` / `--type-*` / `--motion-*` token。
+DNDL 3.0（Precision Paper）的界面顺序是信息对象 → 属性 → 关系 → 动作 → 空间。这里记录 Yumema 桌面端当前实现的对象边界：组件只消费对象，不自行拼装业务状态；颜色、形状、字体与运动来自 `--d3-*` token。
 
 ## 角色 Profile
 
@@ -9,7 +9,7 @@ DNDL 2.0.1 的界面顺序是信息对象 → 属性 → 关系 → 动作 → �
 | 属性 | `name`、`relationship`、`mode`、`city`、`occupation`、`user_nickname`、`custom_style`、本地头像 |
 | 关系 | 一个数据根目录对应一个本地角色；会话、消息、长期记忆都归属于这个角色 |
 | 动作 | 启动时读取、设置中修改、更换头像 |
-| 空间 | 左侧角色档案：拱形头像、名字、关系、本机状态、事实表、记忆说明、模型入口 |
+| 空间 | 56px 轨道与 56px 顶栏内的左侧角色档案 panel：方形头像、名字、关系、本机状态、事实表、记忆说明、模型入口 |
 | 实现 | `src/shared/ipc-schemas.ts` 的 `profileSchema`；`data/profile.json` |
 
 `custom_style` 是对象，字段为 `emoticons`、`verbal_tics`、`catchphrases`、`typing_quirks`。它不是一段自由文本。
@@ -66,4 +66,4 @@ DNDL 2.0.1 的界面顺序是信息对象 → 属性 → 关系 → 动作 → �
 | `SettingsDialog` | Profile、MemoryFact[]、AI 配置 | 直接写磁盘 |
 | 主进程 handler | 上述对象与文件 | 视觉呈现 |
 
-视觉接入以 `src/renderer/vendor/dndl/css/dndl.css` 与 `js/dndl.js` 为唯一来源；产品自己的 `ym-dndl2.css` 只做对象到空间的组合，不改 token 值。旧的 `--dn-*` 名称由 `compat.css` 映射到 2.0 token，供设置、向导和反馈等尚未重排的界面继续使用。
+视觉接入以 `src/renderer/vendor/dndl3/{tokens.css,dndl.css,js/dndl.js}` 与 `assets/fonts/` 为唯一来源；产品自己的 `product.css` 只做对象到空间的组合，只消费 `var(--d3-*)`，不写固定层数值。2.0 的 `ym-dndl2.css`、`legacy-product.css` 与 `compat.css` 已删除。

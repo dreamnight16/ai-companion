@@ -418,7 +418,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                     <p className="ym-empty">还没有记忆 — 多和 TA 聊聊天，重要的内容会被记住</p>
                   )}
 
-                  <section className="ym-panel ym-form" style={{ padding: "var(--ym-space-5)" }}>
+                  <section className="ym-panel ym-form" style={{ padding: "var(--d3-space-5)" }}>
                     <h4 className="ym-section-title">添加记忆</h4>
                     <Field label="话题" htmlFor="ym-memory-topic">
                       <Input

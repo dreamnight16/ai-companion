@@ -15,6 +15,7 @@ SHA256 与 \`audit/dndl3-migration/MIGRATION-CONTRACT.md\` 一致；下表只涉
 | 字体 | 仅使用 \`--d3-font-display/sans/narrow/mono\` 四角色 | 3.0 硬规则 | 标题宋体、数字窄体、技术信息等宽 |
 | 设置导航 | 竖向 Tab 保留在 \`.d3-nav\` 内，面板用 \`.d3-panel\` 分区 | 5 个设置分项信息架构不变 | 焦点顺序与键盘操作保持 |
 | 旧资产 | 删除 \`vendor/dndl\`（2.0 三文件与旧字体） | 契约要求旧 vendor 引用为 0 | \`globals.css\` 只引 \`vendor/dndl3\` |
+| 错误 / 404 兜底 | NotFound 与 ErrorBoundary 外层补 `.ym-app` | Radix 的 `appearance="light"` 画布不随 DNDL 主题翻转，terminal 下会出现白底浅字 | 兜底页背景与文字使用 `--d3-canvas` / `--d3-ink`，两主题均可读 |
 
 ## 未验证边界（环境受限）
 

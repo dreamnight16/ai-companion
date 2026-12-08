@@ -9,8 +9,6 @@ import { WebSocket } from "ws";
 import type { QQConfig } from "@sixtdreamnight/companion-engine";
 import { logger, sleep } from "@sixtdreamnight/companion-engine";
 
-// ---- 类型 ----
-
 /** OneBot v11 消息段 */
 interface MsgSegment {
   type: string;
@@ -55,8 +53,6 @@ export interface QQMessage {
 
 export type MessageHandler = (msg: QQMessage) => Promise<string[]>;
 
-// ---- 消息处理 ----
-
 /** 从 OneBot 消息段数组中提取纯文本 */
 export function extractText(segments: MsgSegment[]): string {
   return segments
@@ -72,8 +68,6 @@ export function extractText(segments: MsgSegment[]): string {
     .join("")
     .trim();
 }
-
-// ---- 适配器 ----
 
 export function startOneBot(
   config: QQConfig,

@@ -18,7 +18,6 @@ export async function registerIpcHandlers() {
   registerChatHandlers();
   registerSetupHandlers();
 
-  // ---- NapCatQQ ----
   napCatManager.onStateChange((state) => {
     for (const w of BrowserWindow.getAllWindows()) {
       w.webContents.send("napcat:status-changed", state);
@@ -46,7 +45,6 @@ export async function registerIpcHandlers() {
     return { success: true };
   });
 
-  // ---- WeChat ----
   weChatManager.onStateChange((state) => {
     for (const w of BrowserWindow.getAllWindows()) {
       w.webContents.send("wechat:status-changed", state);
@@ -75,7 +73,6 @@ export async function registerIpcHandlers() {
     }
   });
 
-  // ---- 设置 ----
   safeHandle("app:get-mbti-types", async () => {
     const { getAllMBTITypes } = await import("@sixtdreamnight/companion-engine");
     return getAllMBTITypes();
@@ -166,7 +163,6 @@ export async function registerIpcHandlers() {
     }
   });
 
-  // ---- 应用工具 ----
   safeHandle("app:get-version", () => {
     return app.getVersion();
   });
@@ -211,7 +207,6 @@ export async function registerIpcHandlers() {
     }
   });
 
-  // ---- 自动启动已配置的服务 ----
   const profile = await loadProfile();
   if (profile) {
     const config = await loadConfig();

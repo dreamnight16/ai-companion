@@ -1,8 +1,7 @@
 import { z } from "zod";
 
-// ===== Shared IPC schemas — single source of truth for all IPC data validation =====
+// Shared IPC schemas — single source of truth for all IPC data validation
 
-// ---- AI Config ----
 const VALID_PROVIDERS = ["anthropic", "openai", "openai-compatible", "ollama"] as const;
 const VALID_FILTERS = ["strict", "moderate", "off"] as const;
 const VALID_GENDERS = ["male", "female", "other"] as const;
@@ -34,7 +33,6 @@ export const wechatConfigSchema = z.object({
   appid: z.string().optional(),
 });
 
-// ---- Profile ----
 export const customStyleSchema = z.object({
   emoticons: z.string().optional(),
   verbal_tics: z.array(z.string()).optional(),
@@ -71,12 +69,10 @@ export const profileSchema = z.object({
   wechat_enabled: z.boolean().optional(),
 });
 
-// ---- Message ----
 export const sendMessageSchema = z.object({
   message: z.string().min(1),
 });
 
-// ---- Config Update ----
 export const updateConfigSchema = z.object({
   ai: aiConfigSchema.partial().optional(),
   qq: qqConfigSchema.partial().optional(),
@@ -87,16 +83,13 @@ export const updateConfigSchema = z.object({
   { message: "至少需要提供一个要更新的字段" },
 );
 
-// ---- Profile Update ----
 export const updateProfileSchema = profileSchema.partial();
 
-// ---- Memory ----
 export const memoryFactSchema = z.object({
   topic: z.string().min(1),
   content: z.string().min(1),
 });
 
-// ---- Survey ----
 export const surveySchema = z.object({
   satisfaction: z.number().int().min(1).max(5),
   features: z.array(z.string()),
@@ -105,7 +98,6 @@ export const surveySchema = z.object({
   notes: z.string(),
 });
 
-// ---- Feedback ----
 export const feedbackSchema = z.object({
   type: z.enum(["thumbs_up", "thumbs_down", "correction"]),
   userMessage: z.string().min(1),
@@ -113,12 +105,10 @@ export const feedbackSchema = z.object({
   correctionText: z.string().optional(),
 });
 
-// ---- Search ----
 export const searchSchema = z.object({
   query: z.string().min(2),
 });
 
-// ---- Wizard Setup ----
 export const wizardSetupSchema = profileSchema.extend({
   qq_ws_url: z.string().optional(),
   qq_access_token: z.string().optional(),
@@ -130,7 +120,6 @@ export const parseDescriptionSchema = z.object({
   description: z.string().min(1),
 });
 
-// ---- Type exports for consumers ----
 export type AIConfigInput = z.infer<typeof aiConfigSchema>;
 export type QQConfigInput = z.infer<typeof qqConfigSchema>;
 export type WeChatConfigInput = z.infer<typeof wechatConfigSchema>;
@@ -145,7 +134,6 @@ export type SearchInput = z.infer<typeof searchSchema>;
 export type WizardSetupInput = z.infer<typeof wizardSetupSchema>;
 export type ParseDescriptionInput = z.infer<typeof parseDescriptionSchema>;
 
-// ---- Unified IPC return type ----
 export type IpcResult<T = unknown> =
   | { success: true; data: T }
   | { success: false; error: string };

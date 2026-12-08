@@ -142,7 +142,6 @@ function beginStream(userMessage: string): string {
 }
 
 export function registerChatHandlers() {
-  // ---- 聊天 ----
   safeHandle("chat:send", async (_, message: string) => {
     const parsed = sendMessageSchema.safeParse({ message });
     if (!parsed.success) {
@@ -213,7 +212,6 @@ export function registerChatHandlers() {
     return await searchConversations(parsed.data.query);
   });
 
-  // ---- 记忆 ----
   safeHandle("memory:get-facts", async () => {
     return (await loadLongTerm(GUI_USER_ID)).facts;
   });
@@ -247,7 +245,6 @@ export function registerChatHandlers() {
     }
   });
 
-  // ---- 消息反馈 ----
   safeHandle("feedback:submit", async (_, raw: unknown) => {
     try {
       const parsed = feedbackSchema.safeParse(raw);
@@ -264,7 +261,6 @@ export function registerChatHandlers() {
     }
   });
 
-  // ---- 窗口控制 ----
   safeHandle("window:transition-to-chat", () => {
     const w = win();
     if (w) {

@@ -15,7 +15,6 @@ import { profileSchema, surveySchema, parseDescriptionSchema } from "../../share
 function win() { return BrowserWindow.getAllWindows()[0] ?? null; }
 
 export function registerSetupHandlers() {
-  // ---- 应用状态 ----
   safeHandle("app:get-state", async () => {
     const profile = await loadProfile();
     const config = await loadConfig();
@@ -35,7 +34,6 @@ export function registerSetupHandlers() {
     };
   });
 
-  // ---- 设置向导 ----
   safeHandle("setup:parse-description", (_, desc: string) => {
     const parsed = parseDescriptionSchema.safeParse({ description: desc });
     if (!parsed.success) {
@@ -147,7 +145,6 @@ export function registerSetupHandlers() {
     }
   });
 
-  // ---- 角色卡导入导出 ----
   safeHandle("app:export-profile", async () => {
     try {
       const profilePath = resolve(getDataRoot(), "data", "profile.json");
@@ -197,7 +194,6 @@ export function registerSetupHandlers() {
     }
   });
 
-  // ---- 问卷反馈 ----
   safeHandle("survey:submit", async (_, raw: unknown) => {
     try {
       const parsed = surveySchema.safeParse(raw);

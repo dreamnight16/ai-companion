@@ -7,8 +7,6 @@ import { homedir } from "node:os";
 import { get } from "node:https";
 import { getDataRoot, writeEnvFile, logger } from "@sixtdreamnight/companion-engine";
 
-// ---- 类型 ----
-
 export type NapCatStatus =
   | "stopped"
   | "downloading"
@@ -25,8 +23,6 @@ export interface NapCatState {
   qrData?: string;
 }
 
-// ---- 常量 ----
-
 const NAPCAT_REPO = "NapNeko/NapCatQQ";
 const NAPCAT_API = `https://api.github.com/repos/${NAPCAT_REPO}/releases/latest`;
 const GH_PROXY = "https://ghproxy.com";
@@ -42,8 +38,6 @@ const ASSET_MAP: Record<string, string> = {
 };
 
 const WS_PORT = 3001;
-
-// ---- 工具 ----
 
 function platformKey(): string {
   return `${process.platform}-${process.arch}`;
@@ -242,8 +236,6 @@ function generateNapCatConfig(token: string): Record<string, unknown> {
     },
   };
 }
-
-// ---- 管理器类 ----
 
 export class NapCatManager {
   private process: ChildProcess | null = null;

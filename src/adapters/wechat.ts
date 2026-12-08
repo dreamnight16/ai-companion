@@ -9,8 +9,6 @@
 
 import { logger, sleep } from "@sixtdreamnight/companion-engine";
 
-// ---- 类型 ----
-
 export interface WeChatConfig {
   baseUrl: string;
   fileUrl: string;
@@ -27,8 +25,6 @@ export interface WeChatMessage {
 }
 
 export type WeChatHandler = (msg: WeChatMessage) => Promise<string[]>;
-
-// ---- 适配器 ----
 
 export function startWeChat(
   config: WeChatConfig,

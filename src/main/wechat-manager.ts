@@ -4,8 +4,6 @@ import { promisify } from "node:util";
 
 const execAsync = promisify(exec);
 
-// ---- 类型 ----
-
 export type WeChatStatus =
   | "stopped"
   | "checking"
@@ -21,8 +19,6 @@ export interface WeChatState {
   message: string;
   qrData?: string;
 }
-
-// ---- 常量 ----
 
 const CONTAINER_NAME = "gewe";
 // SECURITY: 固定镜像版本，避免 `:latest` 标签漂移导致的供应链风险。
@@ -41,8 +37,6 @@ function dockerInstallGuide(): string {
   }
   return "未检测到 Docker。请运行 `curl -fsSL https://get.docker.com | sh` 安装，或使用系统包管理器安装 `docker.io`。安装后启动 Docker 服务再重试。";
 }
-
-// ---- 工具 ----
 
 async function hasDocker(): Promise<boolean> {
   try {
@@ -74,8 +68,6 @@ async function containerExists(): Promise<boolean> {
     return false;
   }
 }
-
-// ---- 管理器类 ----
 
 export class WeChatManager {
   private state: WeChatState = { status: "stopped", message: "" };

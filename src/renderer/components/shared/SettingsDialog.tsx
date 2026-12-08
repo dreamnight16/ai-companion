@@ -7,7 +7,6 @@ import { Input, Field } from "../ui/Input";
 import ToggleTag from "../shared/ToggleTag";
 import { getModels, isCustomModelProvider } from "../../lib/models";
 
-// ---- 角色卡编辑的标签选项 ----
 const TEMPERAMENT_TAGS = ["温柔", "活泼", "傲娇", "高冷", "粘人", "腹黑", "天然呆", "毒舌", "元气", "慵懒"];
 const HOBBY_TAGS = ["游戏", "动漫", "音乐", "电影", "阅读", "运动", "美食", "旅行", "摄影", "画画", "写作", "编程"];
 const DAILY_TAGS = ["上班族朝九晚五", "学生党上课泡图书馆", "自由职业宅家", "夜猫子晚上活动", "早起型早上活跃"];

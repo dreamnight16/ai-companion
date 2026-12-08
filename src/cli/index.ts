@@ -20,8 +20,6 @@ import { startWeChat } from "../adapters/wechat.js";
 import type { WeChatMessage } from "../adapters/wechat.js";
 import { startScheduler } from "@sixtdreamnight/companion-engine";
 
-// ---- 终端测试模式 ----
-
 async function terminalMode(pipelineCtx: Parameters<typeof processMessage>[2]) {
   const p = pipelineCtx.profile;
   logger.info("终端聊天模式 — 输入消息与女友聊天，输入 /exit 退出");
@@ -66,8 +64,6 @@ async function terminalMode(pipelineCtx: Parameters<typeof processMessage>[2]) {
 
   rl.on("close", () => process.exit(0));
 }
-
-// ---- QQ 模式 ----
 
 async function qqMode(pipelineCtx: Parameters<typeof processMessage>[2], config: Awaited<ReturnType<typeof loadConfig>>) {
   const p = pipelineCtx.profile;
@@ -116,8 +112,6 @@ async function qqMode(pipelineCtx: Parameters<typeof processMessage>[2], config:
   });
 }
 
-// ---- 微信模式 ----
-
 async function wechatMode(pipelineCtx: Parameters<typeof processMessage>[2], config: Awaited<ReturnType<typeof loadConfig>>) {
   const p = pipelineCtx.profile;
 
@@ -157,8 +151,6 @@ async function wechatMode(pipelineCtx: Parameters<typeof processMessage>[2], con
     process.exit(0);
   });
 }
-
-// ---- 主入口 ----
 
 async function main() {
   logger.info("Yumema 启动中...");

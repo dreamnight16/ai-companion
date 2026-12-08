@@ -46,8 +46,6 @@ function createWindow(startRoute: "setup" | "chat") {
   }
 }
 
-// ---- 自动更新 ----
-
 function sendUpdateStatus(status: { type: string; message?: string; version?: string; percent?: number }) {
   for (const w of BrowserWindow.getAllWindows()) {
     w.webContents.send("app:update-status", status);
@@ -104,8 +102,6 @@ function setupAutoUpdater() {
     autoUpdater.quitAndInstall(true, true);
   });
 }
-
-// ---- 全局崩溃处理 ----
 
 process.on("uncaughtException", (err) => {
   const crashDir = join(getDataRoot(), "crashes");

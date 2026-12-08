@@ -20,7 +20,6 @@ type StreamError = {
   replace?: boolean;
 };
 
-// ---- Adaptive send detection 阈值 ----
 const BURST_WINDOW = 2000;   // 2 秒内连续 Enter → burst 模式
 const BURST_WAIT = 500;      // burst 模式等待
 const NORMAL_WAIT = 800;     // 正常等待
@@ -53,7 +52,6 @@ export function useChat() {
     ]);
   }, []);
 
-  // ---- IPC 事件 + 初始化 ----
   useEffect(() => {
     // 加载 profile
     window.api.getState().then((state: unknown) => {
@@ -152,12 +150,10 @@ export function useChat() {
     };
   }, [stopTyping]);
 
-  // ---- 自动滚到底部 ----
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, composing]);
 
-  // ---- 计算自适应等待时间 ----
   const calcWait = useCallback((): number => {
     // 信号1: 用户是否正在输入（键盘还在动）
     const typingNow = Date.now() - lastKeystrokeRef.current < 1500;
@@ -172,7 +168,6 @@ export function useChat() {
     return NORMAL_WAIT;
   }, []);
 
-  // ---- 发送 pending 消息到 AI ----
   const flushPending = useCallback(async (msgs: string[]) => {
     if (msgs.length === 0) return;
     setTyping(true);
@@ -193,7 +188,6 @@ export function useChat() {
     }
   }, [appendError, stopTyping]);
 
-  // ---- 启动/重置发送定时器 ----
   const scheduleFlush = useCallback(() => {
     if (sendTimerRef.current) clearTimeout(sendTimerRef.current);
     const wait = calcWait();
@@ -205,7 +199,6 @@ export function useChat() {
     }, wait);
   }, [calcWait, flushPending]);
 
-  // ---- 输入框中打字 → 延长定时器（如果当前有 pending 消息） ----
   const onTypingActivity = useCallback(() => {
     lastKeystrokeRef.current = Date.now();
     // 只有 pending 中有消息时才重新计时
@@ -214,7 +207,6 @@ export function useChat() {
     }
   }, [scheduleFlush]);
 
-  // ---- 队列消化：AI 回复完成后，取出排队消息 ----
   useEffect(() => {
     if (!typing && !typingRef.current && queueRef.current.length > 0) {
       const batch = [...queueRef.current];
@@ -234,14 +226,12 @@ export function useChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typing, flushPending]);
 
-  // ---- 气泡立即上屏 ----
   const showUserBubble = useCallback((content: string) => {
     const now = new Date().toISOString();
     setMessages((prev) => [...prev, { role: "user", content, time: now }]);
     incrementMsgCount();
   }, []);
 
-  // ---- 用户按 Enter 发送 ----
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim()) return;
 
@@ -264,7 +254,6 @@ export function useChat() {
     }
   }, [showUserBubble, scheduleFlush]);
 
-  // ---- 重新生成最后一条 AI 回复 ----
   const regenerate = useCallback(async () => {
     setMessages((prev) => {
       const lastUserIdx = prev.map((m) => m.role).lastIndexOf("user");
@@ -288,7 +277,6 @@ export function useChat() {
     }
   }, [appendError, stopTyping]);
 
-  // ---- 停止当前生成；最终状态由 chat:reply-error 事件落盘 ----
   const cancelReply = useCallback(async () => {
     try {
       await window.api.cancelChat();

@@ -17,8 +17,6 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
 const DATA_DIR = resolve(ROOT, "data");
 
-// ---- readline 包装 ----
-
 function ask(rl: readline.Interface, question: string): Promise<string> {
   return new Promise((resolve) => {
     rl.question(question, (answer) => resolve(answer.trim()));
@@ -39,8 +37,6 @@ async function askWithDefault(
   return answer || defaultValue;
 }
 
-// ---- 显示函数 ----
-
 function showHeader() {
   console.log("\n╔══════════════════════════════════════╗");
   console.log("║      💕 创建你的 Yumema            ║");
@@ -53,7 +49,6 @@ function showDone() {
   console.log("\n运行 npm start 启动你的 Yumema~\n");
 }
 
-// ---- 解析用户自由描述 → 结构化角色卡 ----
 // 简单关键词提取，不依赖 LLM 也能跑
 
 export function parseDescription(raw: string): Partial<Profile> {
@@ -122,8 +117,6 @@ export function parseDescription(raw: string): Partial<Profile> {
 
   return result;
 }
-
-// ---- 主流程 ----
 
 async function main() {
   showHeader();
@@ -280,7 +273,6 @@ async function main() {
   const qqToken = await ask(rl, "  Access Token: ");
   rl.close();
 
-  // ---- 构建角色卡 ----
   const profile: Profile = {
     name,
     age: parsed.age || 25,
@@ -305,7 +297,6 @@ async function main() {
     custom_style: customStyle,
   };
 
-  // ---- 写入文件 ----
   if (!existsSync(DATA_DIR)) {
     mkdirSync(DATA_DIR, { recursive: true });
   }
